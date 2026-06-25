@@ -1,0 +1,32 @@
+<svg width="600" height="120" viewBox="0 0 600 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C5A059" />
+      <stop offset="25%" stop-color="#E5C782" />
+      <stop offset="50%" stop-color="#F9E8A2" />
+      <stop offset="75%" stop-color="#E5C782" />
+      <stop offset="100%" stop-color="#A67B38" />
+    </linearGradient>
+  </defs>
+  
+  <!-- The WX Monogram (Left) -->
+  <g transform="translate(60, 60)">
+    <!-- W Part -->
+    <path d="M -30 -30 L -15 30 L 0 -10 L 15 30 L 30 -30" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <!-- X Part -->
+    <path d="M -20 -20 L 20 20" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" fill="none" />
+    <path d="M 20 -20 L -20 20" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" fill="none" />
+    <!-- Elegant Arch -->
+    <path d="M -40 10 A 40 40 0 0 1 40 10" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity="0.8"/>
+  </g>
+  
+  <!-- Text (Right) -->
+  <text x="140" y="72" font-family="'Didot', 'Bodoni MT', 'Times New Roman', serif" font-size="44" font-weight="700" fill="url(#gold)" letter-spacing="10" text-anchor="start">
+    WARDROBEX
+  </text>
+  
+  <!-- Subtitle -->
+  <text x="146" y="98" font-family="'Montserrat', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#777777" letter-spacing="6" text-anchor="start">
+    LUXURY FASHION RENTAL
+  </text>
+</svg>

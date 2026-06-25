@@ -1,0 +1,71 @@
+/* Booking Screen Styles */
+.booking-screen { min-height: 100vh; background: var(--bg-primary); }
+
+.booking-header { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) 0; }
+.booking-back-btn { background: none; border: none; cursor: pointer; color: var(--text-secondary); display: flex; }
+.booking-header h1 { font-weight: var(--fw-light); font-size: var(--fs-h2); }
+
+.booking-body { max-width: 500px; }
+
+.booking-listing-card { display: flex; gap: var(--space-md); padding: var(--space-md); background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); margin-bottom: var(--space-xl); }
+.booking-listing-card img { width: 80px; height: 100px; object-fit: cover; border-radius: var(--radius-sm); }
+.booking-listing-card h3 { font-weight: var(--fw-medium); font-size: var(--fs-body); margin-bottom: 2px; }
+.booking-brand { font-size: var(--fs-caption); color: var(--text-muted); margin-bottom: 4px; }
+.booking-price { font-weight: var(--fw-semibold); font-size: var(--fs-body); }
+.booking-price span { font-weight: var(--fw-regular); color: var(--text-muted); font-size: var(--fs-caption); }
+
+.booking-section { margin-bottom: var(--space-xl); }
+.booking-section h3 { display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-light); font-size: var(--fs-h4); margin-bottom: var(--space-md); color: var(--text-primary); }
+.booking-section h3 svg { color: var(--accent-rose); }
+
+.date-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+.date-input-group { display: flex; flex-direction: column; gap: 6px; }
+.date-input-group label { font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; letter-spacing: var(--ls-wider); }
+.date-input-group input { padding: 12px 14px; background: var(--bg-input); border: 1.5px solid var(--border-light); border-radius: var(--radius-md); font-size: var(--fs-body); color: var(--text-primary); font-family: var(--font-body); }
+.date-input-group input:focus { border-color: var(--accent-rose); }
+
+.delivery-toggle { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md); background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); cursor: pointer; }
+.delivery-info { display: flex; align-items: center; gap: var(--space-md); }
+.delivery-info svg { color: var(--accent-rose); }
+.delivery-info p { font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.delivery-info span { font-size: var(--fs-caption); color: var(--text-muted); }
+
+/* Price Breakdown */
+.price-breakdown { background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: var(--space-lg); }
+.breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) 0; font-size: var(--fs-body); color: var(--text-secondary); }
+.breakdown-row svg { color: var(--accent-gold); }
+.breakdown-total { display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-md); margin-top: var(--space-sm); border-top: 1px solid var(--border-light); font-size: var(--fs-h4); font-weight: var(--fw-semibold); color: var(--text-primary); }
+
+/* Success */
+.booking-success { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 100vh; padding: var(--space-xl); }
+.success-icon { width: 80px; height: 80px; border-radius: var(--radius-circle); background: var(--success); color: white; display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-xl); }
+.booking-success h1 { font-weight: var(--fw-light); margin-bottom: var(--space-sm); }
+.booking-success p { color: var(--text-muted); margin-bottom: var(--space-xl); max-width: 300px; }
+
+/* Booking Screen Updates */
+.booking-unavailable-dates {
+  background: rgba(220, 53, 69, 0.05);
+  border: 1px solid rgba(220, 53, 69, 0.2);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.booking-unavailable-dates p {
+  color: var(--danger);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  margin-bottom: 4px;
+}
+
+.booking-unavailable-dates ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+
+.booking-unavailable-dates li {
+  margin-bottom: 2px;
+}

@@ -1,0 +1,63 @@
+/**
+ * Auth Context Provider
+ * Provides current user state and Firestore user data throughout the app.
+ */
+import { createContext, useContext, useState, useEffect } from 'react';
+import { onUserStatusChanged } from '../services/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../services/firebase';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onUserStatusChanged(async (firebaseUser) => {
+      setUser(firebaseUser);
+      if (firebaseUser) {
+        try {
+          const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+          if (userDoc.exists()) {
+            setUserData({ uid: userDoc.id, ...userDoc.data() });
+          }
+        } catch (error) {
+          console.error('Error fetching user data:', error);
+        }
+      } else {
+        setUserData(null);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  /** Refresh user data from Firestore */
+  const refreshUserData = async () => {
+    if (user) {
+      const userDoc = await getDoc(doc(db, 'users', user.uid));
+      if (userDoc.exists()) {
+        setUserData({ uid: userDoc.id, ...userDoc.data() });
+      }
+    }
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, userData, loading, refreshUserData }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}
+
+export default AuthContext;

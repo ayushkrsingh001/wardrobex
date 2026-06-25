@@ -1,0 +1,133 @@
+/* Input Component Styles */
+
+.input-wrapper {
+  position: relative;
+  margin-bottom: var(--space-md);
+}
+
+.input-field {
+  width: 100%;
+  padding: 16px 16px 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-normal);
+  outline: none;
+}
+
+.input-field.has-icon {
+  padding-left: 48px;
+}
+
+.input-textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: var(--lh-relaxed);
+}
+
+.input-field:focus {
+  border-color: var(--accent-rose);
+  box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.1);
+  background: var(--surface-card);
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+  font-weight: var(--fw-light);
+}
+
+/* ---- Floating Label ---- */
+.input-label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-body);
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: all var(--transition-fast);
+  background: transparent;
+  padding: 0 4px;
+}
+
+.input-wrapper.has-icon .input-label {
+  left: 48px;
+}
+
+.input-wrapper .input-textarea ~ .input-label {
+  top: 20px;
+  transform: none;
+}
+
+.input-wrapper.focused .input-label,
+.input-wrapper.has-value .input-label {
+  top: 4px;
+  transform: none;
+  font-size: var(--fs-caption);
+  color: var(--accent-rose);
+  background: var(--bg-input);
+  left: 12px;
+  padding: 0 4px;
+}
+
+.input-wrapper.focused .input-field ~ .input-label {
+  background: var(--surface-card);
+}
+
+/* ---- Icon ---- */
+.input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  transition: color var(--transition-fast);
+  z-index: 1;
+}
+
+.input-wrapper.focused .input-icon {
+  color: var(--accent-rose);
+}
+
+/* ---- Error State ---- */
+.input-wrapper.has-error .input-field {
+  border-color: var(--error);
+}
+
+.input-wrapper.has-error .input-label {
+  color: var(--error);
+}
+
+.input-wrapper.has-error .input-icon {
+  color: var(--error);
+}
+
+/* ---- Helper Text ---- */
+.input-helper {
+  display: block;
+  margin-top: 4px;
+  padding-left: 4px;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.input-helper.error {
+  color: var(--error);
+}
+
+/* ---- Disabled ---- */
+.input-wrapper.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---- Required Asterisk ---- */
+.input-required {
+  color: var(--error);
+  margin-left: 2px;
+}

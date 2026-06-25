@@ -1,0 +1,92 @@
+/* BottomNav Styles */
+
+.bottom-nav {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 400px;
+  z-index: var(--z-sticky);
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg);
+}
+
+.bottom-nav-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 64px;
+  padding: 0 var(--space-sm);
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+  position: relative;
+  min-width: 56px;
+}
+
+.bottom-nav-item.active {
+  color: var(--accent-rose);
+}
+
+.bottom-nav-item:hover:not(.add-btn) {
+  color: var(--text-primary);
+}
+
+.bottom-nav-label {
+  font-size: 10px;
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-wide);
+}
+
+/* ---- Active Indicator ---- */
+.bottom-nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  background: var(--accent-rose);
+  border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+}
+
+/* ---- Add Button ---- */
+.add-btn {
+  color: white !important;
+}
+
+.add-btn-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-circle);
+  background: var(--gradient-rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: var(--shadow-rose);
+  margin-top: -16px;
+}
+
+@media (min-width: 769px) {
+  .bottom-nav {
+    display: none;
+  }
+}

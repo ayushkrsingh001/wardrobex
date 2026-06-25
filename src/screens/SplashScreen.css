@@ -1,0 +1,54 @@
+/* Splash Screen Styles */
+
+.splash-screen {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.splash-bg-pattern {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(183, 110, 121, 0.06) 0%, transparent 50%),
+              radial-gradient(circle at 70% 80%, rgba(201, 169, 110, 0.05) 0%, transparent 50%);
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  z-index: 1;
+}
+
+.splash-logo-container {
+  margin-bottom: var(--space-sm);
+}
+
+.splash-logo-image {
+  height: 120px;
+  width: auto;
+  object-fit: contain;
+}
+
+.splash-tagline {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+
+.splash-loader {
+  width: 48px;
+  height: 2px;
+  background: var(--gradient-rose);
+  border-radius: var(--radius-pill);
+  margin-top: var(--space-xl);
+  transform-origin: left center;
+}

@@ -1,0 +1,63 @@
+/* Profile Screen Styles */
+.profile-screen { padding-top: var(--nav-height); }
+
+.profile-header { position: relative; padding-top: var(--space-xl); padding-bottom: var(--space-xl); background: var(--surface-glass-strong); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-light); margin: 0 calc(-1 * var(--space-lg)); padding-left: var(--space-lg); padding-right: var(--space-lg); border-radius: 0 0 var(--radius-xl) var(--radius-xl); box-shadow: var(--shadow-sm); }
+.profile-header-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(183,110,121,0.1) 0%, transparent 60%); pointer-events: none; border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
+.profile-header-content { position: relative; z-index: 1; }
+
+.profile-actions-row { display: flex; justify-content: flex-end; gap: var(--space-sm); padding: var(--space-md) 0; }
+.profile-action-btn { width: 40px; height: 40px; border-radius: var(--radius-circle); background: var(--bg-secondary); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all var(--transition-fast); }
+.profile-action-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+.profile-avatar-section { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: var(--space-xl); }
+.profile-avatar { width: 96px; height: 96px; border-radius: var(--radius-circle); overflow: hidden; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: var(--space-md); border: 3px solid var(--surface-card); box-shadow: var(--shadow-md); }
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-letter { font-family: var(--font-display); font-size: 2.5rem; font-weight: var(--fw-light); color: var(--text-muted); }
+.avatar-edit-btn { position: absolute; bottom: 0; right: 0; width: 28px; height: 28px; border-radius: var(--radius-circle); background: var(--accent-rose); color: white; border: 2px solid white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+.profile-name { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: var(--fw-light); display: flex; align-items: center; gap: var(--space-sm); }
+.verified-icon { color: var(--accent-gold); }
+.profile-bio { color: var(--text-muted); font-size: var(--fs-small); margin-top: 4px; max-width: 300px; }
+.profile-meta { display: flex; gap: var(--space-lg); margin-top: var(--space-sm); }
+.profile-meta span { display: flex; align-items: center; gap: 4px; font-size: var(--fs-caption); color: var(--text-muted); }
+
+.profile-stats { display: flex; justify-content: center; gap: var(--space-md); padding: var(--space-lg) 0; border: none; }
+.stat-item { flex: 1; text-align: center; background: var(--bg-primary); padding: var(--space-md) var(--space-sm); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); border: 1px solid var(--border-light); }
+.stat-value { display: block; font-family: var(--font-display); font-size: var(--fs-h3); font-weight: var(--fw-medium); color: var(--text-primary); }
+.stat-label { font-size: var(--fs-caption); color: var(--text-muted); }
+
+/* Tabs */
+.profile-tabs {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg) 0;
+  border-bottom: 1px solid var(--border-light);
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+}
+.profile-tabs::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.profile-tab { display: flex; align-items: center; gap: 6px; padding: 10px 24px; background: none; border: none; cursor: pointer; font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--text-muted); position: relative; border-radius: var(--radius-pill); transition: all var(--transition-fast); white-space: nowrap; }
+.profile-tab.active { color: var(--accent-rose); background: rgba(183,110,121,0.08); font-weight: 600; }
+
+/* Content */
+.profile-content { padding: var(--space-xl) 0; }
+
+/* Bookings */
+.bookings-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+.booking-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md); background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); }
+.booking-status-dot { width: 10px; height: 10px; border-radius: var(--radius-circle); background: var(--text-muted); flex-shrink: 0; }
+.booking-status-dot[data-status="confirmed"] { background: var(--success); }
+.booking-status-dot[data-status="pending"] { background: var(--warning); }
+.booking-status-dot[data-status="active"] { background: var(--accent-rose); }
+.booking-status-dot[data-status="completed"] { background: var(--accent-gold); }
+.booking-info { flex: 1; }
+.booking-title { font-weight: var(--fw-medium); font-size: var(--fs-body); }
+.booking-meta { font-size: var(--fs-caption); color: var(--text-muted); text-transform: capitalize; }
+
+.empty-section { text-align: center; padding: var(--space-3xl) var(--space-lg); }
+.empty-section h3 { font-weight: var(--fw-light); color: var(--text-secondary); margin-bottom: 4px; }
+.empty-section p { font-size: var(--fs-small); color: var(--text-muted); }
