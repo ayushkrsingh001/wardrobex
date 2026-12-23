@@ -97,6 +97,8 @@ async function ensureGoogleUserDoc(user) {
   return { uid: userDoc.id, ...userDoc.data() };
 }
 
+const REDIRECT_PENDING_KEY = 'wx-google-redirect-pending';
+
 /**
  * Login with Google OAuth popup, falling back to redirect if popups are blocked.
  * Creates Firestore user document if first-time login.
@@ -110,6 +112,11 @@ export async function loginWithGoogle() {
     return user;
   } catch (error) {
     if (error?.code === 'auth/popup-blocked') {
+      try {
+        window.sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
       await signInWithRedirect(auth, provider);
       return null;
     }
@@ -120,8 +127,20 @@ export async function loginWithGoogle() {
 
 /**
  * Complete a pending Google OAuth redirect sign-in on page load.
+ * Skips the network/iframe check unless a redirect was actually initiated.
  */
 export async function completeGoogleRedirectLogin() {
+  let pending = false;
+  try {
+    pending = window.sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
+    if (pending) {
+      window.sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+    }
+  } catch {
+    pending = false;
+  }
+  if (!pending) return null;
+
   try {
     const result = await getRedirectResult(auth);
     if (!result?.user) return null;

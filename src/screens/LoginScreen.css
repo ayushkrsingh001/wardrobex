@@ -51,7 +51,7 @@
 /* ---- Left Panel: Luxury Editorial Showcase ---- */
 .wx-login-hero-col {
   position: relative;
-  padding: 16px;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) 16px calc(16px + var(--safe-left));
   display: flex;
   flex-direction: column;
   min-height: 380px;

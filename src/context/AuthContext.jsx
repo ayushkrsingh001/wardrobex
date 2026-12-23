@@ -37,24 +37,26 @@ export function AuthProvider({ children }) {
         finishLoadingIfReady();
       });
 
-    const unsubscribe = onUserStatusChanged(async (firebaseUser) => {
+    const unsubscribe = onUserStatusChanged((firebaseUser) => {
       if (!active) return;
-      if (firebaseUser) {
-        setUser(firebaseUser);
-        try {
-          const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
-          if (active && userDoc.exists()) {
-            setUserData({ uid: userDoc.id, ...userDoc.data() });
-          }
-        } catch (error) {
-          console.error('Error fetching user data:', error);
-        }
-      } else {
-        setUser(null);
+      setUser(firebaseUser);
+      if (!firebaseUser) {
         setUserData(null);
       }
       authSettled = true;
       finishLoadingIfReady();
+
+      if (firebaseUser) {
+        getDoc(doc(db, 'users', firebaseUser.uid))
+          .then((userDoc) => {
+            if (active && userDoc.exists()) {
+              setUserData({ uid: userDoc.id, ...userDoc.data() });
+            }
+          })
+          .catch((error) => {
+            console.error('Error fetching user data:', error);
+          });
+      }
     });
 
     return () => {

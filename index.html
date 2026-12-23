@@ -22,6 +22,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -41,7 +43,7 @@
           }
           var appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
           if (appleStatus) {
-            appleStatus.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
+            appleStatus.setAttribute('content', theme === 'dark' ? 'black' : 'default');
           }
         } catch (e) {
           // Storage may be unavailable in restricted/private webviews
