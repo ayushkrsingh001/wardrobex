@@ -100,8 +100,15 @@ export default function SignupScreen() {
     try {
       await loginWithGoogle();
       navigate('/home', { replace: true });
-    } catch {
-      setError('Google sign-in failed. Please try again.');
+    } catch (err) {
+      const code = err?.code || '';
+      if (code === 'auth/popup-blocked') {
+        setError('Sign-in popup was blocked by your browser. Please allow popups or create your account with email above.');
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setError('Google sign-in was closed before finishing. Try again or sign up with email above.');
+      } else {
+        setError('Google sign-in failed. Please try again or create your account with email.');
+      }
     } finally {
       setGoogleLoading(false);
     }
