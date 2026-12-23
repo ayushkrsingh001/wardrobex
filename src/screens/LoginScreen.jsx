@@ -5,11 +5,13 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, Download } from 'lucide-react';
 import { getDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { login, loginWithGoogle } from '../services/auth';
 import { sendOTPEmail } from '../services/email';
+import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { InstallGuideSheet } from '../components/pwa/InstallUI';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
 import heroImg from '../assets/pu/pu-signin-hero.png';
@@ -17,6 +19,7 @@ import './LoginScreen.css';
 
 export default function LoginScreen() {
   const navigate = useNavigate();
+  const { isInstalled, isIOS, isInApp, inAppName, guideOpen, install, closeGuide } = useInstallPrompt();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -269,6 +272,12 @@ export default function LoginScreen() {
               <Lock size={12} color="#856834" strokeWidth={1.75} aria-hidden="true" />
               <span>Verified peer-to-peer rentals · Built for PU students</span>
             </div>
+            {!isInstalled && (
+              <button type="button" className="wx-login-install-link" onClick={install}>
+                <Download size={13} strokeWidth={1.8} aria-hidden="true" />
+                <span>Install WardrobeX app</span>
+              </button>
+            )}
           </footer>
         </motion.div>
 
@@ -276,6 +285,14 @@ export default function LoginScreen() {
           Student-built marketplace for Parul University community.
         </div>
       </section>
+
+      <InstallGuideSheet
+        open={guideOpen}
+        onClose={closeGuide}
+        isIOS={isIOS}
+        isInApp={isInApp}
+        inAppName={inAppName}
+      />
     </motion.main>
   );
 }
