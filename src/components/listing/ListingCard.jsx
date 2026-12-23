@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getListingBookings } from '../../services/bookings';
 import { formatPrice, formatDate } from '../../utils/formatters';
+import { SILK_SPRING, POP_SPRING, LUXURY_EASE } from '../../utils/motion';
 import './ListingCard.css';
 
 export default function ListingCard({ listing, onWishlistToggle, isWishlisted = false }) {
@@ -72,28 +73,35 @@ export default function ListingCard({ listing, onWishlistToggle, isWishlisted = 
     <motion.div
       className="listing-card"
       onClick={() => navigate(`/listing/${listing.id}`)}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
       whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      layout
+      whileTap={{ scale: 0.985 }}
+      transition={SILK_SPRING}
     >
       <div className="listing-card-image-wrapper">
         {!imageLoaded && <div className="listing-card-skeleton skeleton" />}
-        <img
+        <motion.img
           src={mainImage}
           alt={listing.title}
           className={`listing-card-image ${imageLoaded ? 'loaded' : ''}`}
           onLoad={() => setImageLoaded(true)}
           loading="lazy"
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={imageLoaded ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.04 }}
+          transition={{ duration: 0.48, ease: LUXURY_EASE }}
         />
-        <button
+        <motion.button
           className={`listing-card-heart ${liked ? 'liked' : ''}`}
           onClick={handleWishlist}
           aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
+          whileTap={{ scale: 0.78 }}
+          animate={liked ? { scale: [1, 1.24, 1] } : { scale: 1 }}
+          transition={POP_SPRING}
         >
-          <Heart size={18} fill={liked ? '#B76E79' : 'none'} stroke={liked ? '#B76E79' : 'white'} />
-        </button>
+          <Heart size={16} strokeWidth={1.75} fill={liked ? '#9A5662' : 'none'} stroke={liked ? '#9A5662' : 'currentColor'} />
+        </motion.button>
         {availability.text && (
           <span className={`listing-card-availability badge-${availability.color}`}>
             {availability.text}
@@ -105,23 +113,44 @@ export default function ListingCard({ listing, onWishlistToggle, isWishlisted = 
       </div>
 
       <div className="listing-card-content">
-        <div className="listing-card-header">
-          <h3 className="listing-card-title">{listing.title}</h3>
-          {listing.averageRating > 0 && (
-            <div className="listing-card-rating">
-              <Star size={13} fill="#C9A96E" stroke="#C9A96E" />
-              <span>{listing.averageRating}</span>
-            </div>
+        <div>
+          {listing.brand && (
+            <p className="listing-card-brand">{listing.brand}</p>
           )}
-        </div>
+          <div className="listing-card-header">
+            <h3 className="listing-card-title">{listing.title}</h3>
+            {listing.averageRating > 0 && (
+              <div className="listing-card-rating">
+                <Star size={12} fill="#856834" stroke="#856834" />
+                <span>{listing.averageRating}</span>
+              </div>
+            )}
+          </div>
 
-        {listing.brand && (
-          <p className="listing-card-brand">{listing.brand}</p>
-        )}
+          <div className="listing-card-meta">
+            {listing.size && <span className="listing-card-tag">{listing.size}</span>}
+            {listing.category && <span className="listing-card-tag">{listing.category}</span>}
+          </div>
 
-        <div className="listing-card-meta">
-          {listing.size && <span className="listing-card-tag">{listing.size}</span>}
-          {listing.category && <span className="listing-card-tag">{listing.category}</span>}
+          {listing.ownerId && listing.ownerName && (
+            <button
+              type="button"
+              className="listing-card-owner"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/profile/${listing.ownerId}`);
+              }}
+            >
+              <span className="listing-card-owner-avatar">
+                {listing.ownerPhoto ? (
+                  <img src={listing.ownerPhoto} alt="" />
+                ) : (
+                  listing.ownerName[0]?.toUpperCase() || '?'
+                )}
+              </span>
+              <span className="listing-card-owner-name">{listing.ownerName}</span>
+            </button>
+          )}
         </div>
 
         <div className="listing-card-footer">

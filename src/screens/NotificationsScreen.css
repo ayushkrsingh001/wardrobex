@@ -1,7 +1,7 @@
 .notifications-screen {
   min-height: 100vh;
   background: var(--bg-primary);
-  padding-top: var(--space-xl);
+  padding-top: calc(68px + 20px);
 }
 
 .notifications-header {
@@ -56,16 +56,22 @@
 }
 
 .header-action-btn {
-  background: var(--bg-secondary);
+  background: var(--liquid-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-light);
   color: var(--text-primary);
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
   transition: all var(--transition-fast);
 }
 
@@ -74,13 +80,13 @@
 }
 
 .header-action-btn.danger {
-  color: var(--danger);
-  border-color: rgba(220, 53, 69, 0.2);
-  background: rgba(220, 53, 69, 0.05);
+  color: var(--error);
+  border-color: rgba(186, 26, 26, 0.28);
+  background: rgba(186, 26, 26, 0.06);
 }
 
 .header-action-btn.danger:hover {
-  background: rgba(220, 53, 69, 0.1);
+  background: rgba(186, 26, 26, 0.14);
 }
 
 .notifications-list {
@@ -94,9 +100,12 @@
   display: flex;
   gap: var(--space-md);
   padding: var(--space-lg);
-  background: var(--surface-card);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+  background: var(--liquid-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow: var(--liquid-glass-shadow);
+  border-radius: 14px;
   cursor: pointer;
   position: relative;
   transition: all var(--transition-fast);
@@ -162,24 +171,39 @@
   color: var(--text-muted);
 }
 
-.mark-read-btn {
-  background: none;
-  border: none;
+.notification-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.mark-read-btn,
+.delete-notif-btn {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
   color: var(--text-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
   transition: all var(--transition-fast);
-  align-self: center;
 }
 
 .mark-read-btn:hover {
-  background: rgba(107, 158, 122, 0.1);
+  background: rgba(79, 127, 95, 0.12);
+  border-color: rgba(79, 127, 95, 0.3);
   color: var(--success);
+}
+
+.delete-notif-btn:hover {
+  background: rgba(186, 26, 26, 0.1);
+  border-color: rgba(186, 26, 26, 0.3);
+  color: var(--error);
 }
 
 .empty-notifications {

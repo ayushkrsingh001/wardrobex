@@ -1,14 +1,18 @@
+/**
+ * Reset Password Screen
+ * Luxury split-screen password creation adapted from Stitch ResetPassword.html.
+ */
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { updatePasswordWithOTP } from '../services/auth';
-import Button from '../components/common/Button';
-import Input from '../components/common/Input';
-import logoImg from '../assets/logo.svg';
-import './ResetPasswordScreen.css';
+import BrandMonogram from '../components/common/BrandMonogram';
+import PuCampusHero from '../components/auth/PuCampusHero';
+import heroImg from '../assets/pu/pu-forgot-hero.png';
+import './LoginScreen.css';
 
 export default function ResetPasswordScreen() {
   const location = useLocation();
@@ -22,7 +26,6 @@ export default function ResetPasswordScreen() {
   const [error, setError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Redirect if accessed directly without email
   useEffect(() => {
     if (!state.email) {
       navigate('/forgot-password', { replace: true });
@@ -38,9 +41,9 @@ export default function ResetPasswordScreen() {
     if (/[0-9]/.test(pass)) score += 1;
     if (/[^A-Za-z0-9]/.test(pass)) score += 1;
 
-    if (score <= 2) return { score, label: 'Weak', color: '#ef4444' };
-    if (score <= 4) return { score, label: 'Good', color: '#eab308' };
-    return { score, label: 'Strong', color: '#22c55e' };
+    if (score <= 2) return { score, label: 'Weak', color: '#B76E79' };
+    if (score <= 4) return { score, label: 'Good', color: '#C9A96E' };
+    return { score, label: 'Strong', color: '#4F7F5F' };
   };
 
   const strength = getPasswordStrength(password);
@@ -66,13 +69,8 @@ export default function ResetPasswordScreen() {
     setError('');
 
     try {
-      // Simulate/Perform Firebase password update
       await updatePasswordWithOTP(state.email, password);
-
-      // Clean up the OTP document
       await deleteDoc(doc(db, 'passwordResetOTP', state.email));
-
-      // Show success screen
       setIsSuccess(true);
     } catch (err) {
       console.error(err);
@@ -82,128 +80,154 @@ export default function ResetPasswordScreen() {
     }
   };
 
-  if (isSuccess) {
-    return (
-      <div className="auth-screen">
-        <div className="success-container">
-          <motion.div
-            className="success-content"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          >
-            <div className="success-icon-wrapper">
-              <CheckCircle size={64} className="success-icon" />
-            </div>
-            <h2>Password Updated Successfully</h2>
-            <p>Your password has been changed. Please login using your new password.</p>
-            <Button variant="primary" size="lg" onClick={() => navigate('/login', { replace: true })}>
-              Go To Login
-            </Button>
-          </motion.div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="auth-screen">
-      <div className="auth-split-image">
-        <img src="https://images.unsplash.com/photo-1550614000-4b95d466f20d?q=80&w=2070" alt="Secure Fashion" />
-        <div className="auth-image-overlay">
-          <div className="overlay-content">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <h2>Secure Your Account.</h2>
-              <p>Create a strong password to protect your WardrobeX profile.</p>
-            </motion.div>
-          </div>
-        </div>
-      </div>
+    <main className="wx-login-page">
+      <PuCampusHero
+        image={heroImg}
+        alt="Peaceful golden-hour Parul University campus walkway"
+        headlineLead="Back to Campus Style"
+        headlineItalic="in Seconds."
+        subtitle="Set a strong new password to protect your verified Parul University account and rentals."
+        activeDot={2}
+        totalDots={4}
+      />
 
-      <div className="auth-form-section">
-        <div className="auth-bg-pattern" />
+      <section className="wx-login-form-col wx-pu-form-col">
+        <div className="wx-login-glow" aria-hidden="true" />
 
         <motion.div
-          className="auth-container"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="wx-login-container wx-pu-form-inner"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
         >
-          <div className="auth-header">
-            <Link to="/" className="auth-logo">
-              <img src={logoImg} alt="WardrobeX Logo" className="logo-image" />
-            </Link>
-            <h1 className="auth-title">Create New Password</h1>
-            <p className="auth-subtitle">Enter your new secure password below</p>
-          </div>
-
-          {error && (
-            <motion.div
-              className="auth-error"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              {error}
-            </motion.div>
-          )}
-
-          <form onSubmit={handleUpdatePassword} className="auth-form">
-            <div className="password-wrapper">
-              <Input
-                label="New Password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={<Lock size={18} />}
-                placeholder="Min 8 characters"
-                required
-              />
+          {isSuccess ? (
+            <div className="wx-success-state">
+              <div className="wx-success-circle">
+                <CheckCircle2 size={34} strokeWidth={1.5} />
+              </div>
+              <h2 className="wx-login-title">Password Updated</h2>
+              <p className="wx-login-subtitle">
+                Your password has been updated. You can now sign in with your new credentials.
+              </p>
               <button
                 type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label="Toggle password visibility"
+                className="wx-login-btn-primary"
+                onClick={() => navigate('/login', { replace: true })}
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                <span>Go to Sign In</span>
+                <ArrowRight size={16} strokeWidth={1.75} />
               </button>
             </div>
-
-            {/* Password Strength Indicator */}
-            {password.length > 0 && (
-              <div className="password-strength">
-                <div className="strength-bars">
-                  {[...Array(5)].map((_, i) => (
-                    <div 
-                      key={i} 
-                      className="strength-bar"
-                      style={{ 
-                        backgroundColor: i < strength.score ? strength.color : 'var(--border-color)' 
-                      }}
-                    />
-                  ))}
+          ) : (
+            <>
+              <header className="wx-login-header">
+                <Link to="/" className="wx-login-brand">
+                  <BrandMonogram size={40} stacked showTagline />
+                </Link>
+                <div className="wx-login-heading-group">
+                  <h2 className="wx-login-title">Set new password</h2>
+                  <p className="wx-login-subtitle">
+                    Updating credentials for <strong style={{ color: 'var(--lx-obsidian)' }}>{state.email}</strong>
+                  </p>
                 </div>
-                <span className="strength-label" style={{ color: strength.color }}>
-                  {strength.label}
-                </span>
-              </div>
-            )}
+              </header>
 
-            <Input
-              label="Confirm Password"
-              type={showPassword ? 'text' : 'password'}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              icon={<Lock size={18} />}
-              placeholder="Repeat password"
-              required
-            />
+              {error && <div className="wx-login-error" role="alert">{error}</div>}
 
-            <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-              {loading ? 'Updating Password...' : 'Update Password'}
-            </Button>
-          </form>
+              <form onSubmit={handleUpdatePassword} className="wx-login-form">
+                <div className="wx-login-field">
+                  <label className="wx-login-field">
+                    <span className="wx-login-label">New password</span>
+                    <div className="wx-login-input-wrap">
+                      <span className="wx-login-input-icon" aria-hidden="true">
+                        <Lock size={16} strokeWidth={1.75} />
+                      </span>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Create a strong password"
+                        required
+                        className="wx-login-input"
+                      />
+                      <button
+                        type="button"
+                        className="wx-login-toggle-btn"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </button>
+                    </div>
+                  </label>
+
+                  {password.length > 0 && (
+                    <>
+                      <div className="wx-strength-bars wx-strength-bars--5">
+                        {[...Array(5)].map((_, i) => (
+                          <span
+                            key={i}
+                            className="wx-strength-segment"
+                            style={{ backgroundColor: i < strength.score ? strength.color : undefined }}
+                          />
+                        ))}
+                      </div>
+                      <span className="wx-strength-label" style={{ color: strength.color }}>
+                        {strength.label} — use 8+ characters, upper, lower, number &amp; symbol
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <label className="wx-login-field">
+                  <span className="wx-login-label">Confirm new password</span>
+                  <div className="wx-login-input-wrap">
+                    <span className="wx-login-input-icon" aria-hidden="true">
+                      <Lock size={16} strokeWidth={1.75} />
+                    </span>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your new password"
+                      required
+                      className="wx-login-input"
+                    />
+                  </div>
+                </label>
+
+                <button type="submit" className="wx-login-btn-primary" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Loader2 size={16} className="wx-login-spinner" />
+                      <span>Updating Password...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Update Password</span>
+                      <ArrowRight size={16} strokeWidth={1.75} />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <footer className="wx-auth-divider-footer wx-auth-divider-footer--row">
+                <Link to="/forgot-password" className="wx-link-btn" style={{ color: 'var(--lx-muted-gray)' }}>
+                  Resend OTP
+                </Link>
+                <Link to="/login" className="wx-link-btn">
+                  Back to Sign In
+                </Link>
+              </footer>
+            </>
+          )}
         </motion.div>
-      </div>
-    </div>
+
+        <div className="wx-pu-disclaimer">
+          Student-built marketplace for Parul University community.
+        </div>
+      </section>
+    </main>
   );
 }

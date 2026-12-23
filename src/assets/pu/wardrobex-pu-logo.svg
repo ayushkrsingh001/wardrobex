@@ -1,0 +1,36 @@
+<svg width="560" height="210" viewBox="0 0 560 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Luxury Editorial Card Ground -->
+  <rect width="560" height="210" rx="16" fill="#FAF7F2"/>
+  <rect x="0.75" y="0.75" width="558.5" height="208.5" rx="15.25" stroke="#E5E0D8" stroke-width="1.5"/>
+  <rect x="10" y="10" width="540" height="190" rx="10" stroke="#C9A96E" stroke-width="0.75" stroke-opacity="0.45"/>
+
+  <!-- Bespoke WardrobeX PU Emblem -->
+  <g transform="translate(40, 49)">
+    <!-- Outer Obsidian Medallion + Gold Crest Rings -->
+    <circle cx="56" cy="56" r="52" fill="#111111"/>
+    <circle cx="56" cy="56" r="47.5" stroke="#C9A96E" stroke-width="1.25"/>
+    <circle cx="56" cy="56" r="42.5" stroke="#C9A96E" stroke-width="0.65" stroke-opacity="0.55" stroke-dasharray="2.5 2.5"/>
+
+    <!-- Couture Hanger Hook & Shoulders -->
+    <path d="M56 27.5 C56 23.2 59.6 20.5 63.2 21.8 C66.2 22.9 67.2 26.8 64.6 29.4 L56 35.5" stroke="#C9A96E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27 49.5 L56 35.5 L85 49.5" stroke="#C9A96E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Interlocking WX Monogram -->
+    <path d="M31 54 L41 80 L56 57.5 L71 80 L81 54" stroke="#FAF7F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M44.5 54 L67.5 80 M67.5 54 L44.5 80" stroke="#C9A96E" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- PU Campus Crest Diamond -->
+    <path d="M56 86.5 L59.5 90 L56 93.5 L52.5 90 Z" fill="#C9A96E"/>
+  </g>
+
+  <!-- Brand Wordmark & Parul University Lockup -->
+  <g transform="translate(174, 78)">
+    <text x="0" y="24" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="500" letter-spacing="5.5">
+      WARDROBEX
+    </text>
+    <line x1="0" y1="38" x2="334" y2="38" stroke="#C9A96E" stroke-width="1"/>
+    <text x="0" y="58" fill="#856834" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" letter-spacing="2.4">
+      PARUL UNIVERSITY · CAMPUS EDITION
+    </text>
+  </g>
+</svg>

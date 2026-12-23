@@ -1,78 +1,51 @@
 /**
  * Home Screen
- * The main landing page — hero search, categories, featured, trending, recent.
+ * Curated luxury dashboard adapted from Stitch HomeDashboard.html.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, MapPin, ChevronRight, Sparkles, TrendingUp, Clock, Crown } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, ArrowRight, ChevronRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getListings } from '../services/listings';
+import { getUserBookings } from '../services/bookings';
+import { getUserWishlist } from '../services/wishlist';
 import { CATEGORIES } from '../utils/constants';
+import { formatDate, formatPrice } from '../utils/formatters';
+import { LUXURY_EASE, SILK_SPRING, staggerContainer, VIEWPORT_ONCE } from '../utils/motion';
 import ListingCard from '../components/listing/ListingCard';
+import heroSpotlight from '../assets/pu/pu-splash-hero.png';
 import './HomeScreen.css';
 
-const stagger = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06 },
-  },
-};
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-};
-
-const HERO_IMAGES = [
-  "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=2070",
-  "https://images.unsplash.com/photo-1524041255072-7da0525d6b34?q=80&w=2070",
-  "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=2070",
-  "https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=2070",
-  "https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2070",
-  "https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=2070",
-  "https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?q=80&w=2070",
-  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070",
-  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=2070",
-  "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070"
-];
-
 export default function HomeScreen() {
-  const { userData } = useAuth();
+  const { user, userData } = useAuth();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [featured, setFeatured] = useState([]);
-  const [trending, setTrending] = useState([]);
-  const [recent, setRecent] = useState([]);
+  const [allListings, setAllListings] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [bookings, setBookings] = useState([]);
+  const [wishlistCount, setWishlistCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
     loadHomeData();
-    
-    // Rotating hero image interval
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % HERO_IMAGES.length);
-    }, 4500);
-    
-    return () => clearInterval(interval);
-  }, []);
+  }, [user?.uid]);
 
   const loadHomeData = async () => {
+    setLoading(true);
     try {
-      const allListings = await getListings({}, 40);
+      const listingsPromise = getListings({}, 40);
+      const bookingsPromise = user ? getUserBookings(user.uid, 'renter').catch(() => []) : Promise.resolve([]);
+      const wishlistPromise = user ? getUserWishlist(user.uid).catch(() => []) : Promise.resolve([]);
 
-      // Featured: highest rated
-      const sortedByRating = [...allListings].sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
-      setFeatured(sortedByRating.slice(0, 8));
-
-      // Trending: most viewed
-      const sortedByViews = [...allListings].sort((a, b) => (b.views || 0) - (a.views || 0));
-      setTrending(sortedByViews.slice(0, 8));
-
-      // Recent: newest
-      setRecent(allListings.slice(0, 8));
+      const [listingsData, bookingsData, wishlistData] = await Promise.all([
+        listingsPromise,
+        bookingsPromise,
+        wishlistPromise,
+      ]);
+      setAllListings(listingsData);
+      setBookings(bookingsData);
+      setWishlistCount(wishlistData.length);
     } catch (error) {
       console.error('Error loading home data:', error);
     } finally {
@@ -80,234 +53,298 @@ export default function HomeScreen() {
     }
   };
 
+  const filteredPieces = useMemo(() => {
+    const base =
+      activeCategory === 'all'
+        ? allListings
+        : allListings.filter((item) => item.category === activeCategory);
+    return base.slice(0, 8);
+  }, [allListings, activeCategory]);
+
+  const activeBookings = useMemo(
+    () => bookings.filter((b) => ['pending', 'accepted', 'confirmed', 'active'].includes(b.status)),
+    [bookings]
+  );
+
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/explore?search=${encodeURIComponent(searchQuery)}`);
+      navigate(`/explore?search=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      navigate('/explore');
     }
   };
 
-  const greetingName = userData?.name?.split(' ')[0] || 'there';
+  const firstName = userData?.name?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'there';
+  const hour = new Date().getHours();
+  const timeGreeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="home-screen">
-      {/* Hero Section */}
-      <section className="hero-section">
-        <div className="hero-bg" />
-        <div className="hero-content page-container">
-          <div className="hero-grid">
-            <div className="hero-text-content">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-              >
-                <p className="hero-greeting">Hello, {greetingName} ✨</p>
-                <h1 className="hero-title">
-                  Find Your Perfect <br />
-                  <span className="hero-title-accent">Outfit</span>
-                </h1>
-                <p className="hero-subtitle">
-                  Rent designer dresses, luxury accessories, and exclusive fashion pieces for a fraction of the retail price.
-                </p>
-              </motion.div>
+    <main className="wx-home">
+      {/* Welcome Header & Member Snapshot */}
+      <section className="wx-home-welcome">
+        <div>
+          <p className="wx-home-eyebrow">
+            {userData?.location || 'Parul University'}
+          </p>
+          <h1 className="wx-home-title">
+            {timeGreeting}, {firstName}
+          </h1>
+          <p className="wx-home-subtitle">
+            Browse verified student closets for Ethnic Day, Dhoom, Freshers &amp; Placements with safe on-campus handover.
+          </p>
+        </div>
 
-              <motion.form
-                className="hero-search"
-                onSubmit={handleSearch}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.15 }}
-              >
-                <div className="hero-search-bar">
-                  <Search size={20} className="hero-search-icon" />
-                  <input
-                    type="text"
-                    placeholder="Search dresses, brands, occasions..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="hero-search-input"
-                  />
-                  <button type="button" className="hero-location-btn">
-                    <MapPin size={18} />
-                  </button>
-                </div>
-              </motion.form>
-
-              <motion.div 
-                className="hero-features"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              >
-                <p className="hero-feature-text">
-                  Step into a world of endless fashion possibilities. Discover authentic luxury pieces and elevate your wardrobe instantly.
-                </p>
-                <div className="feature-badges">
-                  <span className="feature-badge"><Sparkles size={14} /> Curated Styles</span>
-                  <span className="feature-badge"><Crown size={14} /> 100% Authentic</span>
-                </div>
-              </motion.div>
-            </div>
-
-            <motion.div
-              className="hero-image-wrapper"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <AnimatePresence mode="popLayout">
-                <motion.img 
-                  key={currentImageIndex}
-                  src={HERO_IMAGES[currentImageIndex]} 
-                  alt="Luxury Fashion" 
-                  className="hero-image"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 1.2, ease: "easeInOut" }}
-                />
-              </AnimatePresence>
-              <div className="hero-image-backdrop" />
-              <div className="hero-floating-badge">
-                <Crown size={16} className="badge-icon" />
-                <span>Designer Collection</span>
-              </div>
-            </motion.div>
+        <div className="wx-home-snapshot">
+          <div className="wx-snapshot-item">
+            <span className="wx-snapshot-label">Active Rentals</span>
+            <span className="wx-snapshot-value">
+              {activeBookings.length} {activeBookings.length === 1 ? 'Piece' : 'Pieces'}
+            </span>
+          </div>
+          <div className="wx-snapshot-item">
+            <span className="wx-snapshot-label">Saved Wishlist</span>
+            <span className="wx-snapshot-value">
+              {wishlistCount} {wishlistCount === 1 ? 'Piece' : 'Pieces'}
+            </span>
+          </div>
+          <div className="wx-snapshot-item">
+            <span className="wx-snapshot-label">Curated Pieces</span>
+            <span className="wx-snapshot-value">{allListings.length}</span>
           </div>
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="home-section page-container">
-        <div className="section-header">
-          <h2>Browse Categories</h2>
-          <button onClick={() => navigate('/explore')} className="see-all-btn">
-            See All <ChevronRight size={16} />
-          </button>
-        </div>
-        <motion.div
-          className="categories-scroll horizontal-scroll"
-          variants={stagger}
-          initial="hidden"
-          animate="show"
-        >
-          {CATEGORIES.map((cat) => (
-            <motion.button
-              key={cat.id}
-              className="category-chip"
-              variants={fadeUp}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => navigate(`/explore?category=${cat.id}`)}
-            >
-              <span className="category-emoji">{cat.icon}</span>
-              <span className="category-label">{cat.label}</span>
-            </motion.button>
-          ))}
-        </motion.div>
-      </section>
+      {/* Featured Editorial Spotlight */}
+      <motion.section
+        className="wx-home-hero"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
+      >
+        <img
+          src={heroSpotlight}
+          alt="Parul University campus fest and runway showcase stage"
+          className="wx-home-hero-img"
+        />
+        <div className="wx-home-hero-scrim" aria-hidden="true" />
 
-      {/* Featured Dresses */}
-      <section className="home-section page-container">
-        <div className="section-header">
-          <h2><Sparkles size={20} className="section-icon" /> Featured</h2>
-          <button onClick={() => navigate('/explore')} className="see-all-btn">
-            See All <ChevronRight size={16} />
-          </button>
+        <div className="wx-home-hero-inner">
+          <div className="wx-home-hero-copy">
+            <motion.h2
+              className="wx-home-hero-title"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: LUXURY_EASE }}
+            >
+              The Campus <em>Fest</em> Collection
+            </motion.h2>
+            <motion.p
+              className="wx-home-hero-desc"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.16, ease: LUXURY_EASE }}
+            >
+              Lehengas, sherwanis, and placement blazers shared by verified PU students—with Main Food Court, Capitol Crust &amp; Utopia pickup.
+            </motion.p>
+
+            <motion.form
+              className="wx-home-hero-search"
+              onSubmit={handleSearch}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.24, ease: LUXURY_EASE }}
+            >
+              <Search size={16} color="#6B6661" aria-hidden="true" />
+              <input
+                type="text"
+                placeholder="Search lehengas, Dhoom outfits, blazers..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button type="submit" className="wx-home-hero-search-btn">Search</button>
+            </motion.form>
+          </div>
+
+          <motion.button
+            type="button"
+            className="wx-home-hero-cta"
+            onClick={() => navigate('/explore')}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            transition={{ duration: 0.4, delay: 0.3, ease: LUXURY_EASE }}
+          >
+            <span>Browse Fest Looks</span>
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </motion.button>
         </div>
+      </motion.section>
+
+      {/* Curated Discovery Grid */}
+      <section className="wx-home-section">
+        <div className="wx-home-sec-header">
+          <div>
+            <h2 className="wx-home-sec-title">Trending on Campus</h2>
+            <p className="wx-home-sec-sub">Verified student closets across PIT, PIET, PIMR &amp; Design</p>
+          </div>
+
+          <div className="wx-pill-row" role="tablist" aria-label="Filter by category">
+            <button
+              type="button"
+              className={`wx-pill-btn ${activeCategory === 'all' ? 'is-active' : ''}`}
+              onClick={() => setActiveCategory('all')}
+              style={{ position: 'relative', overflow: 'hidden' }}
+            >
+              {activeCategory === 'all' && (
+                <motion.span
+                  layoutId="home-cat-pill"
+                  transition={SILK_SPRING}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'var(--text-primary)',
+                    borderRadius: '8px',
+                    zIndex: 0,
+                  }}
+                />
+              )}
+              <span style={{ position: 'relative', zIndex: 1 }}>All Pieces</span>
+            </button>
+            {CATEGORIES.slice(0, 6).map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`wx-pill-btn ${activeCategory === cat.id ? 'is-active' : ''}`}
+                onClick={() => setActiveCategory(cat.id)}
+                style={{ position: 'relative', overflow: 'hidden' }}
+              >
+                {activeCategory === cat.id && (
+                  <motion.span
+                    layoutId="home-cat-pill"
+                    transition={SILK_SPRING}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'var(--text-primary)',
+                      borderRadius: '8px',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <span style={{ position: 'relative', zIndex: 1 }}>{cat.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {loading ? (
-          <div className="listing-grid grid-4">
+          <div className="wx-home-grid">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="skeleton-card">
-                <div className="skeleton" style={{ aspectRatio: '3/4', borderRadius: 'var(--radius-lg)' }} />
-                <div className="skeleton" style={{ height: 16, width: '70%', marginTop: 12 }} />
-                <div className="skeleton" style={{ height: 12, width: '50%', marginTop: 8 }} />
+              <div key={i} className="wx-skeleton-card">
+                <div className="skeleton" style={{ aspectRatio: '3/4', borderRadius: 16 }} />
+                <div className="skeleton" style={{ height: 14, width: '65%' }} />
+                <div className="skeleton" style={{ height: 12, width: '40%' }} />
               </div>
             ))}
           </div>
-        ) : featured.length > 0 ? (
-          <motion.div className="listing-grid grid-4" variants={stagger} initial="hidden" animate="show">
-            {featured.map((listing) => (
-              <motion.div key={listing.id} variants={fadeUp}>
-                <ListingCard listing={listing} />
-              </motion.div>
+        ) : filteredPieces.length > 0 ? (
+          <motion.div
+            key={activeCategory}
+            className="wx-home-grid"
+            variants={staggerContainer(0.045)}
+            initial="hidden"
+            animate="visible"
+          >
+            {filteredPieces.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
             ))}
           </motion.div>
         ) : (
-          <div className="empty-section">
-            <p>No featured listings yet. Be the first to list!</p>
+          <div className="wx-empty-panel">
+            <p>No pieces in this category yet. Explore all listings or be the first to list one.</p>
           </div>
         )}
       </section>
 
-      {/* Trending */}
-      <section className="home-section page-container">
-        <div className="section-header">
-          <h2><TrendingUp size={20} className="section-icon" /> Trending</h2>
-          <button onClick={() => navigate('/explore')} className="see-all-btn">
-            See All <ChevronRight size={16} />
-          </button>
-        </div>
-        {!loading && trending.length > 0 && (
-          <div className="horizontal-scroll">
-            {trending.map((listing) => (
-              <div key={listing.id} className="trending-card-wrapper">
-                <ListingCard listing={listing} />
-              </div>
-            ))}
+      {/* Bottom Row: Active Rentals Table & Lend CTA */}
+      <motion.section
+        className="wx-home-bottom"
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.5, ease: LUXURY_EASE }}
+      >
+        <div className="wx-rentals-panel">
+          <div className="wx-home-sec-header">
+            <div>
+              <h2 className="wx-home-sec-title" style={{ fontSize: 24 }}>Your Campus Rentals</h2>
+              <p className="wx-home-sec-sub">Safe on-campus handover at Main Food Court, Grenzy, Capitol Crust, Utopia, PPT &amp; Krishna Food Court</p>
+            </div>
+            <button type="button" className="wx-home-see-all" onClick={() => navigate('/profile')}>
+              <span>View all rentals</span>
+              <ChevronRight size={15} />
+            </button>
           </div>
-        )}
-      </section>
 
-      {/* Recently Added */}
-      <section className="home-section page-container">
-        <div className="section-header">
-          <h2><Clock size={20} className="section-icon" /> Recently Added</h2>
-          <button onClick={() => navigate('/explore')} className="see-all-btn">
-            See All <ChevronRight size={16} />
-          </button>
+          {activeBookings.length > 0 ? (
+            <div className="wx-rentals-table-wrap">
+              <table className="wx-rentals-table">
+                <thead>
+                  <tr>
+                    <th>Piece</th>
+                    <th>Rental Window</th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'right' }}>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeBookings.slice(0, 4).map((b) => (
+                    <tr key={b.id} onClick={() => navigate('/profile')} style={{ cursor: 'pointer' }}>
+                      <td>
+                        <div style={{ fontWeight: 500 }}>{b.listingTitle || `Booking #${b.id.slice(0, 6)}`}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                          {b.ownerName ? `Owner: ${b.ownerName}` : 'Campus Rental'}
+                        </div>
+                      </td>
+                      <td style={{ color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                        {b.startDate && b.endDate ? `${formatDate(b.startDate)} – ${formatDate(b.endDate)}` : '—'}
+                      </td>
+                      <td>
+                        <span className="wx-rental-status-pill">{b.status}</span>
+                      </td>
+                      <td style={{ textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                        {formatPrice(b.totalAmount || b.amount || 0)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="wx-empty-panel">
+              You don&apos;t have any active rentals yet. Discover curated outfits in Explore.
+            </div>
+          )}
         </div>
-        {!loading && recent.length > 0 && (
-          <motion.div className="listing-grid grid-4" variants={stagger} initial="hidden" animate="show">
-            {recent.map((listing) => (
-              <motion.div key={listing.id} variants={fadeUp}>
-                <ListingCard listing={listing} />
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </section>
 
-      {/* CTA Banner */}
-      <section className="home-section page-container">
-        <motion.div
-          className="cta-banner"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="cta-content">
-            <Crown size={28} className="cta-icon" />
-            <h2 className="cta-title">Earn from Your Wardrobe</h2>
-            <p className="cta-subtitle">
-              List your premium outfits and start earning today. It's free to get started.
+        <aside className="wx-lend-card">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <p className="wx-home-eyebrow" style={{ margin: 0 }}>Lend From Your Hostel Closet</p>
+            <h2 className="wx-home-sec-title" style={{ fontSize: 26 }}>Earn Between Semesters</h2>
+            <p>
+              Turn your Ethnic Day, Dhoom, and placement outfits into weekly pocket money with verified PU student IDs and refundable deposits.
             </p>
-            <motion.button
-              className="cta-button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => navigate('/listing/new')}
-            >
-              Start Listing
-            </motion.button>
           </div>
-        </motion.div>
-      </section>
+          <button type="button" className="wx-lend-cta" onClick={() => navigate('/listing/new')}>
+            <span>List an Outfit</span>
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </aside>
+      </motion.section>
 
-      {/* Bottom spacer for nav */}
-      <div style={{ height: 'calc(var(--bottom-nav-height) + var(--space-xl))' }} />
-    </div>
+      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
+    </main>
   );
 }

@@ -5,35 +5,36 @@
 
 :root {
   /* ---- Color Palette ---- */
-  --bg-primary: #FAFAFA; /* Off White */
-  --bg-secondary: #F8F7F5;
-  --bg-tertiary: #EFEFEF;
-  --bg-input: #F3F3F3;
+  --bg-primary: #FAFAFA; /* Warm Alabaster */
+  --bg-secondary: #FAF7F2; /* Warm Ivory */
+  --bg-tertiary: #F3EFE8;
+  --bg-input: #FFFFFF;
   
-  --text-primary: #111111;
-  --text-secondary: #555555;
-  --text-muted: #888888;
-  --text-light: #AAAAAA;
-  --text-inverse: #FFFFFF;
+  --text-primary: #111111; /* Deep Obsidian */
+  --text-secondary: #4D4945;
+  --text-muted: #6B6661; /* Muted Warm Gray */
+  --text-light: #9A948C;
+  --text-inverse: #FAF7F2;
 
   --accent-rose: #B76E79; /* Rose Gold */
   --accent-rose-light: #D4A0A7;
-  --accent-rose-dark: #9A5662;
-  --accent-gold: #C9A96E;
+  --accent-rose-dark: #9A5662; /* Muted Rose Gold */
+  --accent-gold: #C9A96E; /* Champagne Gold */
+  --accent-gold-dark: #856834; /* Antique Gold */
   --accent-gold-light: #E0CC9D;
   
-  --success: #6B9E7A; /* Soft Green */
-  --warning: #D4A843; /* Amber */
-  --error: #C75A5A; /* Soft Red */
-  --info: #7A9AB7;
+  --success: #4F7F5F;
+  --warning: #C2912F;
+  --error: #BA1A1A;
+  --info: #647F9A;
   
-  --surface-glass: rgba(255, 255, 255, 0.6);
-  --surface-glass-strong: rgba(255, 255, 255, 0.85);
-  --surface-overlay: rgba(26, 26, 26, 0.4);
+  --surface-glass: rgba(250, 250, 250, 0.78);
+  --surface-glass-strong: rgba(250, 250, 250, 0.94);
+  --surface-overlay: rgba(17, 17, 17, 0.45);
   --surface-card: #FFFFFF;
   
-  --border-light: rgba(0, 0, 0, 0.06);
-  --border-medium: rgba(0, 0, 0, 0.1);
+  --border-light: #E5E0D8; /* Soft Sand */
+  --border-medium: #D5CEC2;
   --border-focus: var(--accent-rose);
   
   /* ---- Gradients ---- */
@@ -44,9 +45,10 @@
   --gradient-hero: linear-gradient(180deg, rgba(250,250,250,0) 0%, rgba(250,250,250,1) 100%);
   --gradient-card-hover: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.03) 100%);
   
-  /* ---- Typography ---- */
-  --font-display: 'Outfit', -apple-system, sans-serif;
-  --font-body: 'Inter', -apple-system, sans-serif;
+  /* ---- Typography (Pairing A: Modern Editorial) ---- */
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   
   --fs-display: clamp(2.5rem, 5vw, 4rem);
   --fs-h1: clamp(1.75rem, 3.5vw, 2.5rem);
@@ -104,9 +106,21 @@
   --shadow-rose: 0 4px 20px rgba(183, 110, 121, 0.25);
   --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.04);
 
-  /* ---- Glass Effect ---- */
-  --glass-blur: blur(20px);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.3);
+  /* ---- iPhone Liquid Glass Effect ---- */
+  --glass-blur: blur(24px) saturate(185%);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.65);
+  --liquid-glass-bg: rgba(255, 255, 255, 0.62);
+  --liquid-glass-strong: rgba(255, 255, 255, 0.72);
+  --liquid-glass-modal: rgba(255, 255, 255, 0.96);
+  --liquid-glass-border: rgba(255, 255, 255, 0.68);
+  --liquid-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 12px 34px rgba(17, 17, 17, 0.06),
+    0 2px 6px rgba(17, 17, 17, 0.03);
+  --ambient-orb-1: rgba(201, 169, 110, 0.14);
+  --ambient-orb-2: rgba(183, 110, 121, 0.10);
+  --ambient-orb-3: rgba(224, 204, 157, 0.12);
   
   /* ---- Transitions ---- */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -146,13 +160,16 @@
   --text-light: #4A4A4A;
   --text-inverse: #1A1A1A;
   
-  --surface-glass: rgba(30, 30, 30, 0.7);
-  --surface-glass-strong: rgba(30, 30, 30, 0.9);
-  --surface-overlay: rgba(0, 0, 0, 0.6);
-  --surface-card: #1A1A1A;
+  --accent-gold-dark: #C9A96E;
+  --accent-rose-dark: #D4A0A7;
   
-  --border-light: rgba(255, 255, 255, 0.06);
-  --border-medium: rgba(255, 255, 255, 0.1);
+  --surface-glass: rgba(15, 15, 15, 0.78);
+  --surface-glass-strong: rgba(15, 15, 15, 0.94);
+  --surface-overlay: rgba(0, 0, 0, 0.65);
+  --surface-card: #181818;
+  
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-medium: rgba(255, 255, 255, 0.16);
   
   --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.2);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -164,4 +181,18 @@
   
   --gradient-hero: linear-gradient(180deg, rgba(15,15,15,0) 0%, rgba(15,15,15,1) 100%);
   --gradient-card-hover: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.02) 100%);
+
+  /* ---- iPhone Liquid Glass Effect (Dark) ---- */
+  --liquid-glass-bg: rgba(26, 26, 30, 0.62);
+  --liquid-glass-strong: rgba(20, 20, 24, 0.72);
+  --liquid-glass-modal: rgba(24, 24, 28, 0.95);
+  --liquid-glass-border: rgba(255, 255, 255, 0.13);
+  --liquid-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 14px 40px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+  --ambient-orb-1: rgba(201, 169, 110, 0.13);
+  --ambient-orb-2: rgba(183, 110, 121, 0.11);
+  --ambient-orb-3: rgba(133, 104, 52, 0.12);
 }

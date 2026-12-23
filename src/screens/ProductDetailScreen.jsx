@@ -1,28 +1,38 @@
 /**
  * Product Detail Screen
- * Full listing view with image slider, owner info, details, booking CTA.
+ * Luxury editorial listing view adapted from Stitch ProductDetail.html.
  */
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Share2, MessageCircle, MapPin, Star, Shield, ChevronLeft, ChevronRight, Calendar, Tag, Ruler, Palette, Package, Sparkles, MoreVertical, Edit, Trash2, Eye, Activity } from 'lucide-react';
+import {
+  Heart, Share2, MessageCircle, MapPin, Star, Shield, ShieldCheck,
+  ChevronLeft, ChevronRight, Calendar, Tag, Ruler, Palette, Package,
+  Sparkles, MoreVertical, Edit, Trash2, Eye, Activity, ArrowRight, Flag,
+  GraduationCap, Building2, Phone, Clock, User
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getListingById, incrementListingViews, deleteListing } from '../services/listings';
+import { getListingById, getUserListings, incrementListingViews, deleteListing } from '../services/listings';
 import { getListingBookings, getUserPendingBookingForListing } from '../services/bookings';
 import { startChat, getUserById } from '../services/chat';
 import { getReviews } from '../services/reviews';
 import { addToWishlist, removeFromWishlist, isInWishlist } from '../services/wishlist';
 import { formatPrice, formatDate } from '../utils/formatters';
-import Button from '../components/common/Button';
+import { PU_HANDOVER_SPOTS } from '../utils/trust';
+import { LUXURY_EASE, VIEWPORT_ONCE, staggerContainer } from '../utils/motion';
+import BrandMonogram from '../components/common/BrandMonogram';
+import ListingCard from '../components/listing/ListingCard';
+import { TrustBadge, SafetyRulesCard, ReportUserModal } from '../components/common/TrustComponents';
 import './ProductDetailScreen.css';
 
 export default function ProductDetailScreen() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, userData } = useAuth();
   const navigate = useNavigate();
 
   const [listing, setListing] = useState(null);
   const [owner, setOwner] = useState(null);
+  const [ownerListings, setOwnerListings] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentImage, setCurrentImage] = useState(0);
@@ -32,6 +42,8 @@ export default function ProductDetailScreen() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentlyBooked, setCurrentlyBooked] = useState(null);
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
+  const [pickupSpot, setPickupSpot] = useState('Main Food Court');
+  const [showReportModal, setShowReportModal] = useState(false);
 
   const isOwner = user && listing && user.uid === listing.ownerId;
 
@@ -46,22 +58,49 @@ export default function ProductDetailScreen() {
       setListing(data);
       incrementListingViews(id);
 
-      const [ownerData, reviewData, bookings] = await Promise.all([
+      const [ownerRes, ownerItemsRes, reviewRes, bookingsRes] = await Promise.allSettled([
         getUserById(data.ownerId),
+        getUserListings(data.ownerId),
         getReviews(id),
-        getListingBookings(id)
+        getListingBookings(id),
       ]);
+
+      const fallbackOwner = data.ownerId
+        ? {
+            uid: data.ownerId,
+            name: data.ownerName || 'PU Student',
+            photo: data.ownerPhoto || '',
+            location: data.location || 'Parul University · Vadodara',
+            institute: data.institute || '',
+            hostel: data.hostel || '',
+            preferredPickup: data.location || 'Main Food Court',
+            verified: false,
+            rating: 0,
+            completedRentals: 0,
+          }
+        : null;
+
+      const ownerData =
+        ownerRes.status === 'fulfilled' && ownerRes.value
+          ? ownerRes.value
+          : fallbackOwner;
       setOwner(ownerData);
+
+      const ownerItems = ownerItemsRes.status === 'fulfilled' ? ownerItemsRes.value : [];
+      setOwnerListings((ownerItems || []).filter((item) => item.id !== id));
+
+      const reviewData = reviewRes.status === 'fulfilled' ? reviewRes.value : [];
       setReviews(reviewData);
 
-      // Check current availability
+      const bookings = bookingsRes.status === 'fulfilled' ? bookingsRes.value : [];
+
       const now = new Date();
-      now.setHours(0,0,0,0);
-      for (let b of bookings) {
+      now.setHours(0, 0, 0, 0);
+      for (const b of bookings) {
         const start = new Date(b.startDate);
         const end = new Date(b.endDate);
-        start.setHours(0,0,0,0);
-        end.setHours(0,0,0,0);
+        start.setHours(0, 0, 0, 0);
+        end.setHours(0, 0, 0, 0);
         if (now >= start && now <= end) {
           setCurrentlyBooked(b);
           break;
@@ -71,7 +110,7 @@ export default function ProductDetailScreen() {
       if (user) {
         const [inWishlist, hasPending] = await Promise.all([
           isInWishlist(user.uid, id),
-          getUserPendingBookingForListing(user.uid, id)
+          getUserPendingBookingForListing(user.uid, id),
         ]);
         setWishlisted(inWishlist);
         setHasPendingRequest(hasPending);
@@ -120,7 +159,7 @@ export default function ProductDetailScreen() {
     setIsDeleting(true);
     try {
       await deleteListing(id);
-      navigate('/my-listings', { replace: true });
+      navigate('/profile', { replace: true });
     } catch (error) {
       console.error('Error deleting listing:', error);
       alert('Failed to delete listing');
@@ -130,12 +169,9 @@ export default function ProductDetailScreen() {
 
   if (loading) {
     return (
-      <div className="detail-screen">
-        <div className="detail-image-skeleton skeleton" />
-        <div className="page-container">
-          <div className="skeleton" style={{ height: 32, width: '60%', marginTop: 24 }} />
-          <div className="skeleton" style={{ height: 20, width: '40%', marginTop: 12 }} />
-          <div className="skeleton" style={{ height: 100, marginTop: 24 }} />
+      <div className="wx-pdp">
+        <div className="wx-pdp-body">
+          <div className="skeleton" style={{ height: 420, borderRadius: 24 }} />
         </div>
       </div>
     );
@@ -143,270 +179,502 @@ export default function ProductDetailScreen() {
 
   if (!listing) return null;
 
-  const images = listing.images?.length ? listing.images : ['https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800'];
+  const images = listing.images?.length
+    ? listing.images
+    : ['https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800'];
 
   return (
-    <div className="detail-screen">
-      {/* Image Slider */}
-      <div className="detail-image-section">
-        <button className="detail-back-btn" onClick={() => navigate(-1)}>
-          <ChevronLeft size={24} />
-        </button>
+    <div className="wx-pdp">
+      {/* Focused Header */}
+      <header className="wx-pdp-header">
+        <div className="wx-pdp-header-inner">
+          <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+            <ChevronLeft size={18} />
+            <span>Back</span>
+          </button>
 
-        <div className="detail-image-slider">
-          <motion.img
-            key={currentImage}
-            src={images[currentImage]}
-            alt={listing.title}
-            className="detail-main-image"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
-          />
+          <button type="button" onClick={() => navigate('/home')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <BrandMonogram size={28} />
+          </button>
 
-          {images.length > 1 && (
-            <>
-              <button className="slider-nav prev" onClick={() => setCurrentImage(Math.max(0, currentImage - 1))} disabled={currentImage === 0}>
-                <ChevronLeft size={20} />
-              </button>
-              <button className="slider-nav next" onClick={() => setCurrentImage(Math.min(images.length - 1, currentImage + 1))} disabled={currentImage === images.length - 1}>
-                <ChevronRight size={20} />
-              </button>
-            </>
-          )}
-
-          <div className="slider-dots">
-            {images.map((_, i) => (
-              <button key={i} className={`slider-dot ${i === currentImage ? 'active' : ''}`} onClick={() => setCurrentImage(i)} />
-            ))}
+          <div className="wx-pdp-header-actions">
+            {!isOwner ? (
+              <>
+                <button type="button" className={`wx-pdp-icon-btn ${wishlisted ? 'liked' : ''}`} onClick={toggleWishlist} aria-label="Toggle wishlist">
+                  <Heart size={17} fill={wishlisted ? '#9A5662' : 'none'} stroke={wishlisted ? '#9A5662' : 'currentColor'} />
+                </button>
+                <button type="button" className="wx-pdp-icon-btn" onClick={handleShare} aria-label="Share">
+                  <Share2 size={17} />
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="wx-pdp-icon-btn" onClick={() => setShowOwnerMenu(!showOwnerMenu)} aria-label="Owner options">
+                  <MoreVertical size={17} />
+                </button>
+                <AnimatePresence>
+                  {showOwnerMenu && (
+                    <motion.div
+                      className="wx-owner-dropdown"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                    >
+                      <button type="button" onClick={() => navigate(`/listing/${id}/edit`)}>
+                        <Edit size={15} /> Edit Listing
+                      </button>
+                      <button type="button" onClick={handleShare}>
+                        <Share2 size={15} /> Share Listing
+                      </button>
+                      <button
+                        type="button"
+                        className="danger"
+                        onClick={() => {
+                          setShowOwnerMenu(false);
+                          setShowDeleteConfirm(true);
+                        }}
+                      >
+                        <Trash2 size={15} /> Remove Listing
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
           </div>
         </div>
+      </header>
 
-        {!isOwner && (
-          <div className="detail-image-actions">
-            <button className={`action-circle ${wishlisted ? 'liked' : ''}`} onClick={toggleWishlist}>
-              <Heart size={20} fill={wishlisted ? '#B76E79' : 'none'} />
-            </button>
-            <button className="action-circle" onClick={handleShare}>
-              <Share2 size={20} />
-            </button>
-          </div>
-        )}
+      <main className="wx-pdp-body">
+        {/* Breadcrumb */}
+        <nav className="wx-pdp-breadcrumb" aria-label="Breadcrumb">
+          <button type="button" onClick={() => navigate('/explore')}>Explore</button>
+          <span>/</span>
+          {listing.category && (
+            <>
+              <button type="button" onClick={() => navigate(`/explore?category=${listing.category}`)} style={{ textTransform: 'capitalize' }}>
+                {listing.category}
+              </button>
+              <span>/</span>
+            </>
+          )}
+          <span style={{ color: 'var(--text-primary)' }}>{listing.title}</span>
+        </nav>
 
-        {/* Owner Menu */}
-        {isOwner && (
-          <div className="owner-action-menu">
-            <button className="owner-action-btn" onClick={() => setShowOwnerMenu(!showOwnerMenu)}>
-              <MoreVertical size={20} />
-            </button>
-            
-            <AnimatePresence>
-              {showOwnerMenu && (
-                <motion.div 
-                  className="owner-dropdown"
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <button className="dropdown-item" onClick={() => navigate(`/listing/${id}/edit`)}>
-                    <Edit size={16} /> Edit Listing
+        {/* Two-Column Showcase */}
+        <section className="wx-pdp-grid">
+          {/* Left: Gallery */}
+          <div className="wx-pdp-gallery">
+            <div className="wx-pdp-main-frame">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={currentImage}
+                  src={images[currentImage]}
+                  alt={listing.title}
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.99 }}
+                  transition={{ duration: 0.34, ease: LUXURY_EASE }}
+                />
+              </AnimatePresence>
+
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="wx-pdp-nav-btn prev"
+                    onClick={() => setCurrentImage(Math.max(0, currentImage - 1))}
+                    disabled={currentImage === 0}
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft size={18} />
                   </button>
-                  <button className="dropdown-item" onClick={handleShare}>
-                    <Share2 size={16} /> Share Listing
+                  <button
+                    type="button"
+                    className="wx-pdp-nav-btn next"
+                    onClick={() => setCurrentImage(Math.min(images.length - 1, currentImage + 1))}
+                    disabled={currentImage === images.length - 1}
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight size={18} />
                   </button>
-                  <button className="dropdown-item danger" onClick={() => {
-                    setShowOwnerMenu(false);
-                    setShowDeleteConfirm(true);
-                  }}>
-                    <Trash2 size={16} /> Remove Listing
-                  </button>
-                </motion.div>
+                </>
               )}
-            </AnimatePresence>
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="detail-content page-container">
-        
-        {/* Booked Banner */}
-        {currentlyBooked && !isOwner && (
-          <div className="detail-booked-banner">
-            <Calendar size={18} />
-            <div>
-              <p className="banner-title">This dress is currently booked.</p>
-              <p className="banner-sub">Available again on: <strong>{formatDate(new Date(new Date(currentlyBooked.endDate).getTime() + 86400000).toISOString())}</strong></p>
             </div>
-          </div>
-        )}
 
-        <div className="detail-main">
-          {/* Title & Price */}
-          <div className="detail-title-section">
-            <div>
-              {isOwner && (
-                <div className="owner-badge">
-                  <Shield size={12} fill="white" /> You are the owner of this listing
+            {images.length > 1 && (
+              <div className="wx-pdp-thumbs">
+                {images.slice(0, 4).map((src, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={`wx-pdp-thumb ${i === currentImage ? 'is-active' : ''}`}
+                    onClick={() => setCurrentImage(i)}
+                  >
+                    <img src={src} alt={`${listing.title} view ${i + 1}`} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Specs & Booking Card */}
+          <div className="wx-pdp-card">
+            {currentlyBooked && !isOwner && (
+              <div className="wx-pdp-booked-banner">
+                <Calendar size={17} style={{ flexShrink: 0, marginTop: 2 }} />
+                <div>
+                  <strong>Currently booked</strong> — available again on{' '}
+                  {formatDate(new Date(new Date(currentlyBooked.endDate).getTime() + 86400000).toISOString())}.
                 </div>
-              )}
-              {listing.brand && <p className="detail-brand">{listing.brand}</p>}
-              <h1 className="detail-title">{listing.title}</h1>
-              <div className="detail-meta-row">
+              </div>
+            )}
+
+            {isOwner && (
+              <div className="wx-pdp-owner-banner">
+                <Shield size={12} /> You own this listing
+              </div>
+            )}
+
+            <div className="wx-pdp-title-block">
+              {listing.brand && <p className="wx-home-eyebrow" style={{ margin: 0 }}>{listing.brand}</p>}
+              <h1 className="wx-pdp-title">{listing.title}</h1>
+
+              <div className="wx-pdp-price-row">
+                <div className="wx-pdp-price">
+                  {formatPrice(listing.pricePerDay)} <span>/ day</span>
+                </div>
+                {listing.deposit > 0 && (
+                  <span className="wx-pdp-deposit">Refundable deposit: {formatPrice(listing.deposit)}</span>
+                )}
+              </div>
+
+              <div className="wx-pdp-meta-row">
                 {listing.averageRating > 0 && (
-                  <span className="detail-rating"><Star size={14} fill="#C9A96E" stroke="#C9A96E" /> {listing.averageRating} ({listing.reviewCount})</span>
+                  <span>
+                    <Star size={13} fill="#856834" stroke="#856834" />
+                    <strong style={{ color: 'var(--text-primary)' }}>{listing.averageRating}</strong>
+                    ({listing.reviewCount || reviews.length})
+                  </span>
                 )}
                 {listing.location && (
-                  <span className="detail-location"><MapPin size={14} /> {listing.location}</span>
+                  <span><MapPin size={13} /> {listing.location}</span>
                 )}
               </div>
             </div>
-            <div className="detail-price-card">
-              <span className="detail-price">{formatPrice(listing.pricePerDay)}</span>
-              <span className="detail-price-label">/day</span>
-              {listing.deposit > 0 && <p className="detail-deposit">Deposit: {formatPrice(listing.deposit)}</p>}
-            </div>
-          </div>
 
-          {/* Owner Analytics */}
-          {isOwner && (
-            <div className="analytics-row">
-              <div className="analytics-stat">
-                <Eye size={16} /> {listing.views || 0} Views
+            {isOwner && (
+              <div className="wx-pdp-analytics">
+                <div className="wx-pdp-stat">
+                  <Eye size={15} />
+                  <strong>{listing.views || 0}</strong>
+                  <span>Views</span>
+                </div>
+                <div className="wx-pdp-stat">
+                  <Heart size={15} />
+                  <strong>{listing.favorites || 0}</strong>
+                  <span>Saves</span>
+                </div>
+                <div className="wx-pdp-stat">
+                  <Activity size={15} />
+                  <strong>{listing.status || 'Active'}</strong>
+                  <span>Status</span>
+                </div>
               </div>
-              <div className="analytics-stat">
-                <Heart size={16} /> {listing.favorites || 0} Saves
-              </div>
-              <div className="analytics-stat">
-                <Activity size={16} /> {listing.status || 'Active'}
-              </div>
-            </div>
-          )}
+            )}
 
-          {/* Owner */}
-          {owner && !isOwner && (
-            <div className="detail-owner-card" onClick={() => navigate(`/profile/${owner.uid}`)}>
-              <div className="owner-avatar">
-                {owner.photo ? <img src={owner.photo} alt={owner.name} /> : <span>{(owner.name || '?')[0]}</span>}
+            {/* Owner Profile Section */}
+            {owner && !isOwner && (
+              <div className="wx-lender-card">
+                <div className="wx-lender-head" onClick={() => navigate(`/profile/${owner.uid}`)}>
+                  <div className="wx-pdp-owner-left">
+                    <div className="wx-pdp-owner-avatar" style={{ width: 48, height: 48, border: '1.5px solid var(--accent-gold)' }}>
+                      {owner.photo ? <img src={owner.photo} alt={owner.name} /> : <span>{(owner.name || '?')[0].toUpperCase()}</span>}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="wx-pdp-owner-name" style={{ flexWrap: 'wrap' }}>
+                        <span>{owner.name}</span>
+                        <TrustBadge userData={owner} compact />
+                      </div>
+                      <div className="wx-pdp-owner-sub" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <span>{owner.rating || '0.0'} ★</span>
+                        <span>·</span>
+                        <span>{owner.completedRentals || 0} rentals</span>
+                        <span>·</span>
+                        <span>{ownerListings.length + 1} listed</span>
+                      </div>
+                    </div>
+                  </div>
+                  <ShieldCheck size={18} color="#856834" style={{ flexShrink: 0 }} />
+                </div>
+
+                {owner.bio && (
+                  <p className="wx-lender-bio">{owner.bio}</p>
+                )}
+
+                <div className="wx-lender-details">
+                  <div className="wx-lender-detail-row">
+                    <GraduationCap size={14} color="var(--accent-gold-dark)" />
+                    <span>
+                      {owner.institute
+                        ? `${owner.institute}${owner.semester ? ` · ${owner.semester}` : ''}`
+                        : 'Parul University Student'}
+                    </span>
+                  </div>
+                  <div className="wx-lender-detail-row">
+                    <Building2 size={14} color="var(--accent-gold-dark)" />
+                    <span>{owner.hostel || 'PU Campus Resident'}</span>
+                  </div>
+                  <div className="wx-lender-detail-row">
+                    <MapPin size={14} color="var(--accent-gold-dark)" />
+                    <span>Pickup: {owner.preferredPickup || listing.location || 'Main Food Court'}</span>
+                  </div>
+                  <div className="wx-lender-detail-row">
+                    <Clock size={14} color="var(--accent-gold-dark)" />
+                    <span>{owner.responseTime || 'Usually responds within an hour'}</span>
+                  </div>
+                  <div className="wx-lender-detail-row">
+                    <Phone size={14} color="var(--accent-gold-dark)" />
+                    {owner.phone && owner.showPhonePublic ? (
+                      <a href={`tel:${owner.phone}`} className="wx-lender-phone-link">{owner.phone}</a>
+                    ) : (
+                      <span>Contact shared after booking approval</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="wx-lender-actions">
+                  <button
+                    type="button"
+                    className="wx-lender-profile-btn"
+                    onClick={() => navigate(`/profile/${owner.uid}`)}
+                  >
+                    <User size={14} />
+                    <span>View Full Profile</span>
+                  </button>
+                  {user && (
+                    <button
+                      type="button"
+                      className="wx-report-trigger"
+                      onClick={() => setShowReportModal(true)}
+                    >
+                      <Flag size={12} />
+                      <span>Report</span>
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="owner-info">
-                <p className="owner-name">{owner.name} {owner.verified && <Shield size={14} className="verified-badge" />}</p>
-                <p className="owner-meta">{owner.responseTime || 'Usually responds within an hour'}</p>
+            )}
+
+            {/* Campus Handover Point Selector */}
+            {!isOwner && !hasPendingRequest && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-primary)' }}>
+                  Preferred Campus Handover Point
+                </span>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+                  {PU_HANDOVER_SPOTS.map((spot) => (
+                    <button
+                      key={spot}
+                      type="button"
+                      className={`wx-pdp-pickup-chip ${pickupSpot === spot ? 'is-active' : ''}`}
+                      onClick={() => setPickupSpot(spot)}
+                    >
+                      {spot}
+                    </button>
+                  ))}
+                </div>
               </div>
-              {!hasPendingRequest && (
-                <button className="owner-chat-btn" onClick={(e) => { e.stopPropagation(); handleChat(); }}>
-                  <MessageCircle size={18} />
-                </button>
+            )}
+
+            {/* Primary Actions */}
+            {!isOwner && (
+              <div className="wx-pdp-ctas">
+                {hasPendingRequest ? (
+                  <button type="button" className="wx-pdp-btn-secondary" disabled style={{ opacity: 0.7, cursor: 'not-allowed' }}>
+                    <Calendar size={16} />
+                    <span>Request Sent · Pending Approval</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="wx-pdp-btn-primary"
+                    onClick={() => navigate(`/listing/${id}/book`, { state: { pickupSpot } })}
+                    disabled={!!currentlyBooked}
+                  >
+                    <span>{currentlyBooked ? 'Currently Unavailable' : `Reserve · ${formatPrice(listing.pricePerDay)}/day`}</span>
+                    <ArrowRight size={16} />
+                  </button>
+                )}
+
+                {!hasPendingRequest && owner && (
+                  <button type="button" className="wx-pdp-btn-secondary" onClick={handleChat}>
+                    <MessageCircle size={16} />
+                    <span>Message {owner.name?.split(' ')[0] || 'Owner'}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Specifications Grid */}
+            <div className="wx-pdp-specs">
+              {listing.size && (
+                <div className="wx-pdp-spec">
+                  <span className="wx-pdp-spec-label"><Ruler size={12} /> Size</span>
+                  <span className="wx-pdp-spec-value">{listing.size}</span>
+                </div>
+              )}
+              {listing.color && (
+                <div className="wx-pdp-spec">
+                  <span className="wx-pdp-spec-label"><Palette size={12} /> Color</span>
+                  <span className="wx-pdp-spec-value">{listing.color}</span>
+                </div>
+              )}
+              {listing.condition && (
+                <div className="wx-pdp-spec">
+                  <span className="wx-pdp-spec-label"><Package size={12} /> Condition</span>
+                  <span className="wx-pdp-spec-value">{listing.condition}</span>
+                </div>
+              )}
+              {listing.category && (
+                <div className="wx-pdp-spec">
+                  <span className="wx-pdp-spec-label"><Tag size={12} /> Category</span>
+                  <span className="wx-pdp-spec-value">{listing.category}</span>
+                </div>
+              )}
+              {listing.occasion && (
+                <div className="wx-pdp-spec">
+                  <span className="wx-pdp-spec-label"><Sparkles size={12} /> Occasion</span>
+                  <span className="wx-pdp-spec-value">{listing.occasion}</span>
+                </div>
+              )}
+              {listing.material && (
+                <div className="wx-pdp-spec">
+                  <span className="wx-pdp-spec-label">Material</span>
+                  <span className="wx-pdp-spec-value">{listing.material}</span>
+                </div>
               )}
             </div>
-          )}
 
-          {/* Details Grid */}
-          <div className="detail-specs">
-            <h3 className="specs-title">Details</h3>
-            <div className="specs-grid">
-              {listing.size && <div className="spec-item"><Ruler size={16} /><span className="spec-label">Size</span><span className="spec-value">{listing.size}</span></div>}
-              {listing.color && <div className="spec-item"><Palette size={16} /><span className="spec-label">Color</span><span className="spec-value">{listing.color}</span></div>}
-              {listing.condition && <div className="spec-item"><Package size={16} /><span className="spec-label">Condition</span><span className="spec-value">{listing.condition}</span></div>}
-              {listing.category && <div className="spec-item"><Tag size={16} /><span className="spec-label">Category</span><span className="spec-value">{listing.category}</span></div>}
-              {listing.occasion && <div className="spec-item"><Sparkles size={16} /><span className="spec-label">Occasion</span><span className="spec-value">{listing.occasion}</span></div>}
-              {listing.material && <div className="spec-item"><span className="spec-icon">🧵</span><span className="spec-label">Material</span><span className="spec-value">{listing.material}</span></div>}
-            </div>
+            {listing.description && (
+              <div className="wx-pdp-desc">
+                <h3>Description</h3>
+                <p>{listing.description}</p>
+              </div>
+            )}
+
+            <SafetyRulesCard compact />
           </div>
+        </section>
 
-          {/* Description */}
-          {listing.description && (
-            <div className="detail-description">
-              <h3>About this outfit</h3>
-              <p>{listing.description}</p>
+        {/* More from This Lender's Closet */}
+        {owner && !isOwner && ownerListings.length > 0 && (
+          <motion.section
+            className="wx-lender-closet"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_ONCE}
+            transition={{ duration: 0.48, ease: LUXURY_EASE }}
+          >
+            <div className="wx-lender-closet-head">
+              <div>
+                <p className="wx-home-eyebrow" style={{ margin: 0 }}>Lender Closet</p>
+                <h3 style={{ margin: '4px 0 0' }}>More outfits listed by {owner.name?.split(' ')[0] || 'this student'}</h3>
+              </div>
+              <button
+                type="button"
+                className="wx-lender-profile-btn"
+                onClick={() => navigate(`/profile/${owner.uid}`)}
+              >
+                <span>See All ({ownerListings.length + 1})</span>
+                <ArrowRight size={14} />
+              </button>
             </div>
-          )}
+            <motion.div
+              className="wx-lender-closet-grid"
+              variants={staggerContainer(0.05)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+            >
+              {ownerListings.slice(0, 4).map((item) => (
+                <ListingCard key={item.id} listing={item} />
+              ))}
+            </motion.div>
+          </motion.section>
+        )}
 
-          {/* Reviews */}
-          <div className="detail-reviews">
-            <h3>Reviews ({reviews.length})</h3>
-            {reviews.length > 0 ? reviews.slice(0, 3).map(r => (
-              <div key={r.id} className="review-item">
-                <div className="review-header">
-                  <span className="review-name">{r.renterName || r.userName || 'Anonymous'}</span>
-                  <div className="review-stars">
+        {/* Reviews */}
+        <motion.section
+          className="wx-pdp-reviews"
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.45, ease: LUXURY_EASE }}
+        >
+          <h3>Reviews ({reviews.length})</h3>
+          {reviews.length > 0 ? (
+            reviews.slice(0, 5).map((r) => (
+              <div key={r.id} className="wx-review-card">
+                <div className="wx-review-top">
+                  <strong style={{ fontSize: 14 }}>{r.renterName || r.userName || 'Anonymous'}</strong>
+                  <div style={{ display: 'flex', gap: 2 }}>
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} fill={i < r.rating ? '#C9A96E' : 'none'} stroke="#C9A96E" />
+                      <Star key={i} size={13} fill={i < r.rating ? '#C9A96E' : 'none'} stroke="#C9A96E" />
                     ))}
                   </div>
                 </div>
-                <p className="review-text">{r.comment || r.text}</p>
-                {r.createdAt && <span className="review-date">{formatDate(r.createdAt, 'relative')}</span>}
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{r.comment || r.text}</p>
+                {r.createdAt && <span style={{ fontSize: 12, color: 'var(--text-light)' }}>{formatDate(r.createdAt, 'relative')}</span>}
               </div>
-            )) : (
-              <p className="no-reviews">No reviews yet</p>
-            )}
-          </div>
-        </div>
-
-        {/* Sticky CTA (Hidden for Owner) */}
-        {!isOwner && (
-          <div className="detail-cta-bar">
-            <div className="cta-price-info">
-              <span className="cta-price">{formatPrice(listing.pricePerDay)}</span>
-              <span className="cta-price-sub">/day</span>
-            </div>
-            {hasPendingRequest ? (
-              <Button 
-                variant="outline" 
-                size="lg" 
-                disabled={true}
-                icon={<Calendar size={18} />}
-              >
-                Request Sent (Pending Approval)
-              </Button>
-            ) : (
-              <Button 
-                variant="primary" 
-                size="lg" 
-                onClick={() => navigate(`/listing/${id}/book`)}
-                icon={<Calendar size={18} />}
-                disabled={!!currentlyBooked}
-              >
-                {currentlyBooked ? 'Currently Unavailable' : 'Book Now'}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+            ))
+          ) : (
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>No reviews yet for this piece.</p>
+          )}
+        </motion.section>
+      </main>
 
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {showDeleteConfirm && (
-          <div className="modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
-            <motion.div 
-              className="delete-modal"
-              initial={{ scale: 0.9, opacity: 0 }}
+          <div className="wx-modal-overlay" onClick={() => setShowDeleteConfirm(false)}>
+            <motion.div
+              className="wx-modal-card"
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={e => e.stopPropagation()}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
             >
-              <div className="delete-modal-icon">
-                <Trash2 size={32} />
-              </div>
+              <Trash2 size={28} color="#BA1A1A" />
               <h2>Remove Listing?</h2>
-              <p>Are you sure you want to delete "{listing.title}"? This action cannot be undone.</p>
-              
-              <div className="delete-modal-actions">
-                <Button variant="outline" fullWidth onClick={() => setShowDeleteConfirm(false)}>
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
+                Are you sure you want to delete &ldquo;{listing.title}&rdquo;? This cannot be undone.
+              </p>
+              <div className="wx-modal-actions">
+                <button type="button" className="wx-pdp-btn-secondary" style={{ height: 46 }} onClick={() => setShowDeleteConfirm(false)}>
                   Cancel
-                </Button>
-                <Button variant="danger" fullWidth onClick={handleDelete} loading={isDeleting}>
-                  Yes, Delete
-                </Button>
+                </button>
+                <button type="button" className="wx-btn-danger" onClick={handleDelete} disabled={isDeleting}>
+                  {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                </button>
               </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      <div style={{ height: 100 }} />
+      {owner && user && (
+        <ReportUserModal
+          open={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          reporterId={user.uid}
+          reporterName={userData?.name || user.displayName || ''}
+          targetUserId={owner.uid}
+          targetName={owner.name || 'Student'}
+          listingId={id}
+          isBlocked={(userData?.blockedUsers || []).includes(owner.uid)}
+        />
+      )}
     </div>
   );
 }

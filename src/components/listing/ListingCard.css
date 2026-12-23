@@ -1,18 +1,21 @@
-/* ListingCard Styles */
+/* ListingCard — WardrobeX Editorial Card */
 
 .listing-card {
   background: var(--surface-card);
-  border-radius: var(--radius-xl);
+  border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-  border: none;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: border-color 180ms ease-out, box-shadow 220ms ease-out, transform 220ms ease-out;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .listing-card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
+  border-color: rgba(183, 110, 121, 0.55);
+  box-shadow: 0 12px 28px -8px rgba(17, 17, 17, 0.1);
 }
 
 /* ---- Image ---- */
@@ -42,7 +45,7 @@
 }
 
 .listing-card:hover .listing-card-image.loaded {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 /* ---- Heart Button ---- */
@@ -52,25 +55,29 @@
   right: 12px;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-circle);
-  background: rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
+  border-radius: 9999px;
+  background: rgba(250, 250, 250, 0.92);
+  border: 1px solid var(--border-light);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  color: var(--text-muted);
+  transition: color 150ms ease-out, transform 150ms ease-out, border-color 150ms ease-out;
   z-index: 2;
 }
 
 .listing-card-heart:hover {
-  background: rgba(0, 0, 0, 0.35);
-  transform: scale(1.1);
+  color: var(--accent-rose-dark);
+  border-color: var(--accent-rose);
+  transform: scale(1.06);
 }
 
 .listing-card-heart.liked {
-  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-rose-dark);
+  border-color: var(--accent-rose);
 }
 
 /* ---- Badge ---- */
@@ -78,73 +85,118 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  padding: 4px 12px;
-  background: var(--accent-gold);
-  color: white;
-  font-size: var(--fs-overline);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--ls-wider);
+  padding: 5px 12px;
+  background: rgba(250, 250, 250, 0.94);
+  border: 1px solid var(--accent-gold);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  border-radius: var(--radius-pill);
+  border-radius: 6px;
   z-index: 2;
+  backdrop-filter: blur(8px);
+}
+
+.listing-card-availability {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  z-index: 2;
+  background: rgba(250, 250, 250, 0.94);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  backdrop-filter: blur(8px);
+}
+
+.listing-card-availability.badge-red {
+  border-color: rgba(183, 110, 121, 0.55);
+  color: var(--accent-rose-dark);
+}
+
+.listing-card-availability.badge-orange {
+  border-color: rgba(201, 169, 110, 0.7);
+  color: var(--accent-gold-dark);
+}
+
+.listing-card-availability.badge-green {
+  border-color: rgba(79, 127, 95, 0.45);
+  color: #3E664B;
 }
 
 /* ---- Content ---- */
 .listing-card-content {
-  padding: var(--space-md) var(--space-md);
+  flex: 1;
+  padding: 16px;
   background: var(--surface-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.listing-card-brand {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-gold-dark);
+  margin: 0 0 4px;
 }
 
 .listing-card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: var(--space-sm);
-  margin-bottom: 4px;
+  gap: 8px;
 }
 
 .listing-card-title {
   font-family: var(--font-body);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
+  font-size: 15px;
+  font-weight: 500;
   color: var(--text-primary);
-  line-height: var(--lh-tight);
+  line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  margin: 0;
 }
 
 .listing-card-rating {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 3px;
   flex-shrink: 0;
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-medium);
-  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
-.listing-card-brand {
-  font-size: var(--fs-caption);
-  color: var(--text-muted);
-  font-weight: var(--fw-regular);
-  margin-bottom: var(--space-sm);
-}
-
-/* ---- Tags ---- */
 .listing-card-meta {
   display: flex;
+  align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: var(--space-sm);
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .listing-card-tag {
   padding: 2px 8px;
   background: var(--bg-secondary);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-overline);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  font-size: 11px;
   color: var(--text-muted);
   text-transform: capitalize;
 }
@@ -154,63 +206,86 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: var(--space-sm);
+  gap: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-light);
 }
 
 .listing-card-price {
   display: flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-amount {
-  font-family: var(--font-display);
-  font-size: var(--fs-h4);
-  font-weight: var(--fw-semibold);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .price-label {
-  font-size: var(--fs-caption);
+  font-size: 12px;
   color: var(--text-muted);
-  font-weight: var(--fw-regular);
+  font-weight: 400;
 }
 
 .listing-card-location {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: var(--fs-overline);
+  font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.listing-card-availability {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-size: 0.65rem;
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--ls-wide);
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  text-transform: uppercase;
-  backdrop-filter: blur(8px);
+.listing-card-owner {
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 150ms ease-out;
+  max-width: 100%;
 }
 
-.listing-card-availability.badge-red {
-  background: rgba(220, 53, 69, 0.9);
-  color: white;
+.listing-card-owner:hover {
+  color: var(--accent-gold-dark);
 }
 
-.listing-card-availability.badge-orange {
-  background: rgba(253, 126, 20, 0.9);
-  color: white;
+.listing-card-owner-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.listing-card-availability.badge-green {
-  background: rgba(40, 167, 69, 0.9);
-  color: white;
+.listing-card-owner-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.listing-card-owner-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

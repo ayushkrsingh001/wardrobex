@@ -1,20 +1,20 @@
 /**
- * Signup Screen
- * Minimal signup form with name, email, password, and Google.
+ * Signup Screen — Parul University Campus Edition
+ * Adapted from Stitch PUCreateAccount.html with all existing OTP/Firebase logic preserved.
  */
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, ArrowRight, MailCheck, Loader2 } from 'lucide-react';
 import { fetchSignInMethodsForEmail } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../services/firebase';
-import { signUp, loginWithGoogle } from '../services/auth';
+import { loginWithGoogle } from '../services/auth';
 import { sendOTPEmail } from '../services/email';
-import Button from '../components/common/Button';
-import Input from '../components/common/Input';
-import logoImg from '../assets/logo.svg';
-import './AuthScreen.css';
+import BrandMonogram from '../components/common/BrandMonogram';
+import PuCampusHero from '../components/auth/PuCampusHero';
+import heroImg from '../assets/pu/pu-signup-hero.jpg';
+import './LoginScreen.css';
 
 export default function SignupScreen() {
   const navigate = useNavigate();
@@ -23,8 +23,24 @@ export default function SignupScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const passwordStrength = useMemo(() => {
+    if (!password) return 0;
+    let score = 0;
+    if (password.length >= 6) score += 1;
+    if (/[A-Z]/.test(password) && /[0-9]/.test(password)) score += 1;
+    if (password.length >= 10 && /[^A-Za-z0-9]/.test(password)) score += 1;
+    return score === 0 ? 1 : score;
+  }, [password]);
+
+  const strengthClass =
+    passwordStrength === 1
+      ? 'wx-strength-segment--weak'
+      : 'wx-strength-segment--medium';
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -44,7 +60,6 @@ export default function SignupScreen() {
     setLoading(true);
     setError('');
     try {
-      // Check if email is already in use
       const methods = await fetchSignInMethodsForEmail(auth, email);
       if (methods.length > 0) {
         setError('An account with this email already exists');
@@ -52,10 +67,7 @@ export default function SignupScreen() {
         return;
       }
 
-      // Generate a random 6-digit OTP
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-      // Store the OTP in Firestore
       const expiresAt = new Date();
       expiresAt.setMinutes(expiresAt.getMinutes() + 15);
 
@@ -66,15 +78,13 @@ export default function SignupScreen() {
         createdAt: new Date(),
         expiresAt,
         attempts: 0,
-        verified: false
+        verified: false,
       });
 
-      // Send the OTP email
       await sendOTPEmail(email, fullName, otp);
 
-      // Navigate to OTP Verification Screen
       navigate('/verify-email', {
-        state: { fullName, email, password }
+        state: { fullName, email, password },
       });
     } catch (err) {
       console.error(err);
@@ -85,133 +95,231 @@ export default function SignupScreen() {
   };
 
   const handleGoogleSignup = async () => {
+    setGoogleLoading(true);
+    setError('');
     try {
       await loginWithGoogle();
       navigate('/home', { replace: true });
-    } catch (err) {
+    } catch {
       setError('Google sign-in failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
   return (
-    <div className="auth-screen">
-      {/* Desktop Image Section */}
-      <div className="auth-split-image">
-        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1974" alt="Premium Wardrobe" />
-        <div className="auth-image-overlay">
-          <div className="overlay-content">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <h2>Unlock Your Style.</h2>
-              <p>Join the premier peer-to-peer fashion rental community. Your dream closet awaits.</p>
-            </motion.div>
-          </div>
-        </div>
-      </div>
+    <main className="wx-login-page">
+      <PuCampusHero
+        image={heroImg}
+        alt="Parul University students celebrating Ethnic Day on campus lawn in traditional silk kurtas and lehengas"
+        headlineLead="Wear More. Spend Less"
+        headlineItalic="on Campus."
+        subtitle="Rent outfits or earn from your hostel closet on Parul University campus."
+        activeDot={1}
+        totalDots={4}
+      />
 
-      {/* Form Section */}
-      <div className="auth-form-section">
-        <div className="auth-bg-pattern" />
+      <section className="wx-login-form-col wx-pu-form-col wx-login-form-col--compact">
+        <div className="wx-login-glow" aria-hidden="true" />
 
         <motion.div
-          className="auth-container"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="wx-login-container wx-login-container--compact wx-pu-form-inner"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.2, 0, 0, 1] }}
         >
-        <div className="auth-header">
-          <Link to="/" className="auth-logo">
-            <img src={logoImg} alt="WardrobeX Logo" className="logo-image" />
-          </Link>
-          <h1 className="auth-title">Create Account</h1>
-          <p className="auth-subtitle">Join the fashion rental community</p>
-        </div>
+          <header className="wx-login-header wx-login-header--compact">
+            <Link to="/" className="wx-login-brand">
+              <BrandMonogram size={36} />
+            </Link>
+            <span className="wx-login-tagline">Parul University</span>
 
-        {error && (
-          <motion.div
-            className="auth-error"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            {error}
-          </motion.div>
-        )}
+            <div className="wx-login-heading-group">
+              <h2 className="wx-login-title">Join the campus closet</h2>
+              <p className="wx-login-subtitle">Create your account with email OTP verification</p>
+            </div>
+          </header>
 
-        <form onSubmit={handleSignup} className="auth-form">
-          <Input
-            label="Full Name"
-            type="text"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            icon={<User size={18} />}
-            placeholder="John Doe"
-            required
-          />
+          {error && (
+            <motion.div
+              className="wx-login-error"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              role="alert"
+            >
+              {error}
+            </motion.div>
+          )}
 
-          <Input
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            icon={<Mail size={18} />}
-            placeholder="you@example.com"
-            required
-          />
+          <form onSubmit={handleSignup} className="wx-login-form wx-login-form--compact">
+            <label className="wx-login-field wx-login-field--compact">
+              <span className="wx-login-label">Full Name</span>
+              <div className="wx-login-input-wrap wx-login-input-wrap--compact">
+                <span className="wx-login-input-icon" aria-hidden="true">
+                  <User size={16} strokeWidth={1.75} />
+                </span>
+                <input
+                  type="text"
+                  name="fullName"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Aarav Patel"
+                  required
+                  className="wx-login-input"
+                />
+              </div>
+            </label>
 
-          <div className="password-wrapper">
-            <Input
-              label="Password"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              icon={<Lock size={18} />}
-              placeholder="Min 6 characters"
-              required
-            />
+            <label className="wx-login-field wx-login-field--compact">
+              <span className="wx-login-label">Email Address</span>
+              <div className="wx-login-input-wrap wx-login-input-wrap--compact">
+                <span className="wx-login-input-icon" aria-hidden="true">
+                  <Mail size={16} strokeWidth={1.75} />
+                </span>
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@paruluniversity.ac.in or gmail"
+                  required
+                  className="wx-login-input"
+                />
+              </div>
+            </label>
+
+            <div className="wx-login-field wx-login-field--compact">
+              <label className="wx-login-field wx-login-field--compact">
+                <span className="wx-login-label">Password</span>
+                <div className="wx-login-input-wrap wx-login-input-wrap--compact">
+                  <span className="wx-login-input-icon" aria-hidden="true">
+                    <Lock size={16} strokeWidth={1.75} />
+                  </span>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Create a strong password"
+                    required
+                    className="wx-login-input"
+                  />
+                  <button
+                    type="button"
+                    className="wx-login-toggle-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
+                  </button>
+                </div>
+              </label>
+
+              <div className="wx-strength-bars" aria-label="Password strength">
+                {[0, 1, 2].map((idx) => (
+                  <span
+                    key={idx}
+                    className={`wx-strength-segment ${idx < passwordStrength ? strengthClass : ''}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <label className="wx-login-field wx-login-field--compact">
+              <span className="wx-login-label">Confirm Password</span>
+              <div className="wx-login-input-wrap wx-login-input-wrap--compact">
+                <span className="wx-login-input-icon" aria-hidden="true">
+                  <Lock size={16} strokeWidth={1.75} />
+                </span>
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
+                  required
+                  className="wx-login-input"
+                />
+                <button
+                  type="button"
+                  className="wx-login-toggle-btn"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                >
+                  {showConfirmPassword ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
+                </button>
+              </div>
+            </label>
+
+            <div className="wx-pu-otp-strip">
+              <MailCheck size={16} color="#856834" strokeWidth={1.75} style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span>A 6-digit OTP will verify your account for safe campus rentals.</span>
+            </div>
+
+            <button type="submit" className="wx-login-btn-primary" disabled={loading || googleLoading}>
+              {loading ? (
+                <>
+                  <Loader2 size={16} className="wx-login-spinner" aria-hidden="true" />
+                  <span>Creating Account...</span>
+                </>
+              ) : (
+                <>
+                  <span>Create Account</span>
+                  <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                </>
+              )}
+            </button>
+
+            <div className="wx-login-divider">
+              <span className="wx-login-divider-line" aria-hidden="true" />
+              <span className="wx-login-divider-text">OR</span>
+              <span className="wx-login-divider-line" aria-hidden="true" />
+            </div>
+
             <button
               type="button"
-              className="password-toggle"
-              onClick={() => setShowPassword(!showPassword)}
+              className="wx-login-btn-secondary"
+              onClick={handleGoogleSignup}
+              disabled={loading || googleLoading}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {googleLoading ? (
+                <>
+                  <Loader2 size={16} className="wx-login-spinner" aria-hidden="true" />
+                  <span>Connecting...</span>
+                </>
+              ) : (
+                <>
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                  </svg>
+                  <span>Continue with Google</span>
+                </>
+              )}
             </button>
-          </div>
+          </form>
 
-          <Input
-            label="Confirm Password"
-            type={showPassword ? 'text' : 'password'}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            icon={<Lock size={18} />}
-            placeholder="Repeat password"
-            required
-          />
+          <footer className="wx-login-footer wx-login-footer--compact">
+            <p className="wx-login-footer-text">
+              Already have an account?
+              <Link to="/login" className="wx-login-signup-link">
+                Sign in
+              </Link>
+            </p>
+          </footer>
+        </motion.div>
 
-          <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-            Create Account
-          </Button>
-        </form>
-
-        <div className="auth-divider"><span>or</span></div>
-
-        <Button
-          variant="outline" size="lg" fullWidth onClick={handleGoogleSignup}
-          icon={
-            <svg width="18" height="18" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-          }
-        >
-          Continue with Google
-        </Button>
-
-        <p className="auth-footer-text">
-          Already have an account? <Link to="/login" className="auth-link">Sign in</Link>
-        </p>
-      </motion.div>
-      </div>
-    </div>
+        <div className="wx-pu-disclaimer">
+          Student-built marketplace for Parul University community.
+        </div>
+      </section>
+    </main>
   );
 }

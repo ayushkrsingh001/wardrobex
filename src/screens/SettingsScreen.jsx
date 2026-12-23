@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Bell, Moon, Shield, HelpCircle, LogOut, ChevronRight } from 'lucide-react';
+import { ArrowLeft, User, Bell, Moon, Shield, ShieldCheck, HelpCircle, LogOut, ChevronRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { logout } from '../services/auth';
 import { useTheme } from '../context/ThemeContext';
 import './SettingsScreen.css';
+
+const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
+  .split(',')
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean);
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
@@ -12,6 +17,9 @@ export default function SettingsScreen() {
   const { theme, toggleTheme } = useTheme();
   
   const [notifications, setNotifications] = useState(true);
+  const isAdmin =
+    Boolean(userData?.isAdmin) ||
+    Boolean(user?.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
 
   const handleLogout = async () => {
     await logout();
@@ -38,6 +46,27 @@ export default function SettingsScreen() {
             </div>
             <ChevronRight size={20} className="settings-arrow" />
           </div>
+          <div className="settings-item" onClick={() => navigate('/verify-student')}>
+            <div className="settings-item-left">
+              <ShieldCheck size={20} className="settings-icon" />
+              <span>Student ID Verification</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 12, color: userData?.verified ? 'var(--accent-gold-dark)' : 'var(--text-muted)', fontWeight: 500 }}>
+                {userData?.verified ? 'Verified' : userData?.verificationStatus === 'pending' ? 'Pending' : 'Not Verified'}
+              </span>
+              <ChevronRight size={20} className="settings-arrow" />
+            </div>
+          </div>
+          {isAdmin && (
+            <div className="settings-item" onClick={() => navigate('/admin/verifications')}>
+              <div className="settings-item-left">
+                <Shield size={20} className="settings-icon" />
+                <span>Admin: Review ID Requests</span>
+              </div>
+              <ChevronRight size={20} className="settings-arrow" />
+            </div>
+          )}
           <div className="settings-item" onClick={() => navigate('/reset-password')}>
             <div className="settings-item-left">
               <Shield size={20} className="settings-icon" />
@@ -68,11 +97,14 @@ export default function SettingsScreen() {
               <Moon size={20} className="settings-icon" />
               <span>Dark Mode</span>
             </div>
-            <label className="toggle-switch">
-              <input 
-                type="checkbox" 
-                checked={theme === 'dark'} 
-                onChange={toggleTheme} 
+            <label className="toggle-switch" onClick={(e) => {
+              e.preventDefault();
+              toggleTheme(e);
+            }}>
+              <input
+                type="checkbox"
+                checked={theme === 'dark'}
+                readOnly
               />
               <span className="toggle-slider"></span>
             </label>

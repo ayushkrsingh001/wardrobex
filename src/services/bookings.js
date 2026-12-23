@@ -5,7 +5,7 @@
  */
 import {
   collection, addDoc, getDocs, doc, getDoc,
-  query, where, orderBy, serverTimestamp, updateDoc
+  query, where, serverTimestamp, updateDoc, arrayUnion, increment
 } from 'firebase/firestore';
 import { db } from './firebase';
 
@@ -105,14 +105,55 @@ export async function updatePaymentStatus(bookingId, paymentStatus) {
 }
 
 /**
- * Get accepted bookings for a specific listing (to check availability).
+ * Update booking handover details (PINs, before/after photos, timestamps, status).
+ */
+export async function updateBookingHandover(bookingId, updates) {
+  try {
+    await updateDoc(doc(db, 'bookings', bookingId), {
+      ...updates,
+      updatedAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error('Error updating booking handover:', error);
+    throw error;
+  }
+}
+
+/**
+ * Append uploaded condition photo URLs to pickupPhotos or returnPhotos array.
+ */
+export async function addBookingConditionPhotos(bookingId, phase, urls) {
+  if (!urls || urls.length === 0) return;
+  const field = phase === 'return' ? 'returnPhotos' : 'pickupPhotos';
+  await updateDoc(doc(db, 'bookings', bookingId), {
+    [field]: arrayUnion(...urls),
+    updatedAt: serverTimestamp()
+  });
+}
+
+/**
+ * Increment completedRentals counters for both renter and owner upon verified return.
+ */
+export async function markRentalCompletedStats(renterId, ownerId) {
+  const ops = [];
+  if (renterId) {
+    ops.push(updateDoc(doc(db, 'users', renterId), { completedRentals: increment(1) }));
+  }
+  if (ownerId && ownerId !== renterId) {
+    ops.push(updateDoc(doc(db, 'users', ownerId), { completedRentals: increment(1) }));
+  }
+  await Promise.allSettled(ops);
+}
+
+/**
+ * Get accepted & active bookings for a specific listing (to check availability).
  */
 export async function getListingBookings(listingId) {
   try {
     const q = query(
       collection(db, 'bookings'),
       where('listingId', '==', listingId),
-      where('status', '==', 'accepted')
+      where('status', 'in', ['accepted', 'active'])
     );
     const snapshot = await getDocs(q);
     const bookings = [];

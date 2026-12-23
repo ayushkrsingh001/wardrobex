@@ -1,10 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <circle cx="24" cy="24" r="22" stroke="url(#g)" stroke-width="2"/>
-  <text x="24" y="30" text-anchor="middle" fill="url(#g)" font-family="sans-serif" font-size="20" font-weight="700">X</text>
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="48" y2="48">
-      <stop offset="0%" stop-color="#B76E79"/>
-      <stop offset="100%" stop-color="#D4A0A7"/>
-    </linearGradient>
-  </defs>
+<svg width="256" height="256" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer Obsidian Medallion + Gold Crest Rings -->
+  <circle cx="60" cy="60" r="56" fill="#111111"/>
+  <circle cx="60" cy="60" r="51" stroke="#C9A96E" stroke-width="1.35"/>
+  <circle cx="60" cy="60" r="45.5" stroke="#C9A96E" stroke-width="0.7" stroke-opacity="0.55" stroke-dasharray="2.5 2.5"/>
+
+  <!-- Couture Hanger Hook & Shoulders -->
+  <path d="M60 29 C60 24.4 63.9 21.5 67.8 22.9 C71 24.1 72.1 28.3 69.3 31.1 L60 37.8" stroke="#C9A96E" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 52.5 L60 37.8 L91 52.5" stroke="#C9A96E" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Interlocking WX Monogram -->
+  <path d="M33 57.5 L43.8 85.5 L60 61.2 L76.2 85.5 L87 57.5" stroke="#FAF7F2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47.5 57.5 L72.5 85.5 M72.5 57.5 L47.5 85.5" stroke="#C9A96E" stroke-width="2.15" stroke-linecap="round"/>
+
+  <!-- PU Campus Crest Diamond -->
+  <path d="M60 92.5 L63.8 96.3 L60 100.1 L56.2 96.3 Z" fill="#C9A96E"/>
 </svg>

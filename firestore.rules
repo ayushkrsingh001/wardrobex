@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // OTP verification during signup & unverified login check (Option A: client-side OTP flow)
+    // NOTE: Allowing unauthenticated read/write is intended for dev/demo only;
+    // move OTP generation/verification to a Cloud Function for production.
+    match /emailVerification/{email} {
+      allow read, write: if true;
+    }
+
+    // Password reset OTP flow (ForgotPasswordScreen -> VerifyResetOtpScreen -> ResetPasswordScreen)
+    match /passwordResetOTP/{email} {
+      allow read, write: if true;
+    }
+
+    // User profiles
+    // Note: read is open to signed-in users (ForgotPasswordScreen queries users by email
+    // before auth — change to `if request.auth != null;` once forgot-password uses Firebase reset).
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.verified == false
+        && request.resource.data.get('isAdmin', false) == false;
+      // Owner edits own profile (cannot self-grant verified or isAdmin flag).
+      // Admins (users/{uid}.isAdmin == true) may approve/reject verification status.
+      // Other signed-in users may only update aggregate trust stats from completed bookings/reviews.
+      allow update: if request.auth != null && (
+        (request.auth.uid == userId &&
+          request.resource.data.verified == resource.data.verified &&
+          request.resource.data.get('isAdmin', false) == resource.data.get('isAdmin', false))
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+        || request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['rating', 'ratingCount', 'completedRentals'])
+      );
+      allow delete: if request.auth != null && request.auth.uid == userId;
+
+      // Notifications subcollection
+      match /notifications/{notificationId} {
+        allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null;
+      }
+
+      // Two-way trust reviews received after completed bookings
+      match /trustReviews/{reviewId} {
+        allow read: if true;
+        allow create: if request.auth != null;
+        allow update, delete: if false;
+      }
+    }
+
+    // Fashion rental listings
+    match /listings/{listingId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      // Allows owner edits + view counter & review rating aggregation from other signed-in users
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null && (
+        resource.data.ownerId == request.auth.uid
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+      );
+
+      // Reviews subcollection
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create, update: if request.auth != null;
+        allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    // Rental bookings (accessible to renter and owner)
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null &&
+        (resource.data.renterId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.renterId == request.auth.uid;
+      allow update: if request.auth != null &&
+        (resource.data.renterId == request.auth.uid || resource.data.ownerId == request.auth.uid);
+      allow delete: if false;
+
+      // Per-booking two-way reviews (one per reviewer UID)
+      match /reviews/{reviewerId} {
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null && request.auth.uid == reviewerId;
+        allow delete: if false;
+      }
+    }
+
+    // Safety & moderation reports
+    match /reports/{reportId} {
+      allow create: if request.auth != null && request.resource.data.reporterId == request.auth.uid;
+      allow read: if request.auth != null && (
+        resource.data.reporterId == request.auth.uid
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+      );
+      allow update: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true;
+      allow delete: if false;
+    }
+
+    // Student ID verification submissions (private: owner & admins only)
+    match /verificationRequests/{userId} {
+      allow create, update: if request.auth != null && (
+        (request.auth.uid == userId && request.resource.data.status == 'pending')
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+      );
+      allow read: if request.auth != null && (
+        request.auth.uid == userId
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true
+      );
+      allow delete: if false;
+    }
+
+    // Real-time chats & messages (accessible to participants)
+    match /chats/{chatId} {
+      allow read, update, delete: if request.auth != null &&
+        request.auth.uid in resource.data.participants;
+      allow create: if request.auth != null &&
+        request.auth.uid in request.resource.data.participants;
+
+      match /messages/{messageId} {
+        allow read, create, update: if request.auth != null &&
+          request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow delete: if false;
+      }
+    }
+
+    // Wishlist items (owner only)
+    match /wishlist/{itemId} {
+      allow read, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}

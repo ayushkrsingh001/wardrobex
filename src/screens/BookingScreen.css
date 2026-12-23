@@ -1,71 +1,383 @@
-/* Booking Screen Styles */
-.booking-screen { min-height: 100vh; background: var(--bg-primary); }
+/* WardrobeX Rental Checkout (adapted from Stitch RentalCheckout.html) */
 
-.booking-header { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) 0; }
-.booking-back-btn { background: none; border: none; cursor: pointer; color: var(--text-secondary); display: flex; }
-.booking-header h1 { font-weight: var(--fw-light); font-size: var(--fs-h2); }
-
-.booking-body { max-width: 500px; }
-
-.booking-listing-card { display: flex; gap: var(--space-md); padding: var(--space-md); background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); margin-bottom: var(--space-xl); }
-.booking-listing-card img { width: 80px; height: 100px; object-fit: cover; border-radius: var(--radius-sm); }
-.booking-listing-card h3 { font-weight: var(--fw-medium); font-size: var(--fs-body); margin-bottom: 2px; }
-.booking-brand { font-size: var(--fs-caption); color: var(--text-muted); margin-bottom: 4px; }
-.booking-price { font-weight: var(--fw-semibold); font-size: var(--fs-body); }
-.booking-price span { font-weight: var(--fw-regular); color: var(--text-muted); font-size: var(--fs-caption); }
-
-.booking-section { margin-bottom: var(--space-xl); }
-.booking-section h3 { display: flex; align-items: center; gap: var(--space-sm); font-weight: var(--fw-light); font-size: var(--fs-h4); margin-bottom: var(--space-md); color: var(--text-primary); }
-.booking-section h3 svg { color: var(--accent-rose); }
-
-.date-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
-.date-input-group { display: flex; flex-direction: column; gap: 6px; }
-.date-input-group label { font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--text-muted); text-transform: uppercase; letter-spacing: var(--ls-wider); }
-.date-input-group input { padding: 12px 14px; background: var(--bg-input); border: 1.5px solid var(--border-light); border-radius: var(--radius-md); font-size: var(--fs-body); color: var(--text-primary); font-family: var(--font-body); }
-.date-input-group input:focus { border-color: var(--accent-rose); }
-
-.delivery-toggle { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md); background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-md); cursor: pointer; }
-.delivery-info { display: flex; align-items: center; gap: var(--space-md); }
-.delivery-info svg { color: var(--accent-rose); }
-.delivery-info p { font-size: var(--fs-body); font-weight: var(--fw-medium); }
-.delivery-info span { font-size: var(--fs-caption); color: var(--text-muted); }
-
-/* Price Breakdown */
-.price-breakdown { background: var(--surface-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: var(--space-lg); }
-.breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) 0; font-size: var(--fs-body); color: var(--text-secondary); }
-.breakdown-row svg { color: var(--accent-gold); }
-.breakdown-total { display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-md); margin-top: var(--space-sm); border-top: 1px solid var(--border-light); font-size: var(--fs-h4); font-weight: var(--fw-semibold); color: var(--text-primary); }
-
-/* Success */
-.booking-success { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 100vh; padding: var(--space-xl); }
-.success-icon { width: 80px; height: 80px; border-radius: var(--radius-circle); background: var(--success); color: white; display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-xl); }
-.booking-success h1 { font-weight: var(--fw-light); margin-bottom: var(--space-sm); }
-.booking-success p { color: var(--text-muted); margin-bottom: var(--space-xl); max-width: 300px; }
-
-/* Booking Screen Updates */
-.booking-unavailable-dates {
-  background: rgba(220, 53, 69, 0.05);
-  border: 1px solid rgba(220, 53, 69, 0.2);
-  border-radius: var(--radius-md);
-  padding: var(--space-sm) var(--space-md);
-  margin-bottom: var(--space-md);
+.wx-checkout {
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  padding-bottom: 64px;
 }
 
-.booking-unavailable-dates p {
-  color: var(--danger);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-semibold);
-  margin-bottom: 4px;
+.wx-checkout-header {
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-light);
 }
 
-.booking-unavailable-dates ul {
-  list-style: none;
-  padding: 0;
+.wx-checkout-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wx-checkout-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wx-checkout-body {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+@media (max-width: 768px) {
+  .wx-checkout-body {
+    padding: 20px 16px;
+  }
+}
+
+.wx-checkout-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .wx-checkout-intro {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.wx-checkout-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.wx-checkout-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+}
+
+.wx-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wx-checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .wx-checkout-grid {
+    grid-template-columns: 1.32fr 0.68fr;
+  }
+}
+
+.wx-checkout-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wx-checkout-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.wx-checkout-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wx-checkout-card-title h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
   margin: 0;
-  font-size: var(--fs-caption);
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
-.booking-unavailable-dates li {
-  margin-bottom: 2px;
+.wx-date-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 540px) {
+  .wx-date-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.wx-checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wx-checkout-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.wx-checkout-field input,
+.wx-checkout-field textarea,
+.wx-checkout-field select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.wx-checkout-field input:focus,
+.wx-checkout-field textarea:focus,
+.wx-checkout-field select:focus {
+  border-color: var(--accent-rose);
+  box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.18);
+}
+
+.wx-protection-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 540px) {
+  .wx-protection-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.wx-protection-card {
+  text-align: left;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 150ms ease-out;
+}
+
+.wx-protection-card strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.wx-protection-card span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.wx-protection-card.is-active {
+  border: 2px solid var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.wx-unavail-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.wx-unavail-box ul {
+  margin: 6px 0 0 16px;
+  list-style: disc;
+}
+
+.wx-delivery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-primary);
+  cursor: pointer;
+}
+
+.wx-delivery-row.is-active {
+  border-color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.wx-delivery-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wx-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--border-medium);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 180ms ease-out;
+}
+
+.wx-switch.is-on {
+  background: var(--text-primary);
+}
+
+.wx-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--surface-card);
+  transition: transform 180ms ease-out;
+}
+
+.wx-switch.is-on .wx-switch-knob {
+  transform: translateX(20px);
+}
+
+/* Summary */
+.wx-summary-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+}
+
+@media (min-width: 980px) {
+  .wx-summary-card {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+.wx-summary-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.wx-summary-item img {
+  width: 72px;
+  height: 92px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+
+.wx-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.wx-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-summary-row strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.wx-summary-total {
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-checkout-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.wx-checkout-success {
+  max-width: 480px;
+  margin: 80px auto;
+  padding: 40px 28px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-radius: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }

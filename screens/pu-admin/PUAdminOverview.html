@@ -1,0 +1,662 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WardrobeX PU Admin Console — Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ef97fb7733436ccd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-alabaster': '#FAFAFA',
+        'deep-obsidian': '#111111',
+        'champagne-gold': '#C9A96E',
+        'antique-gold': '#856834',
+        'rose-gold': '#B76E79',
+        'muted-rose-gold': '#9A5662',
+        'soft-sand': '#E5E0D8',
+        'warm-ivory': '#FAF7F2',
+        'muted-warm-gray': '#6B6661',
+        'crisp-white': '#FFFFFF',
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'surface': '#FAFAFA',
+        'on-surface': '#111111',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#6B6661',
+        'outline': '#E5E0D8',
+        'accent': '#C9A96E',
+        'secondary': '#9A5662',
+        'on-secondary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '300' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '1.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --canvas-alabaster: #FAF7F2;
+      --soft-ivory: #F3ECE1;
+      --linen-border: #E8E1D6;
+      --forest-sage: #2D6A4F;
+      --forest-sage-bg: #EAF3EE;
+      --amber-tint-bg: #FBF4E6;
+      --crimson-tint-bg: #FDF2F3;
+      --shadow-editorial: 0 2px 12px rgba(17, 17, 17, 0.04);
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .admin-canvas { background-color: var(--canvas-alabaster); }
+    .admin-soft-ivory { background-color: var(--soft-ivory); }
+    .admin-hairline { border-color: var(--linen-border); }
+    .admin-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--linen-border);
+      box-shadow: var(--shadow-editorial);
+    }
+    .badge-sage {
+      color: var(--forest-sage);
+      background-color: var(--forest-sage-bg);
+      border: 1px solid rgba(45, 106, 79, 0.2);
+    }
+    .badge-amber {
+      color: #856834;
+      background-color: var(--amber-tint-bg);
+      border: 1px solid rgba(201, 169, 110, 0.45);
+    }
+    .badge-crimson {
+      color: #9A5662;
+      background-color: var(--crimson-tint-bg);
+      border: 1px solid rgba(154, 86, 98, 0.3);
+    }
+  </style>
+</head>
+<body class="admin-canvas text-on-surface antialiased min-h-screen">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Left Fixed Executive Sidebar (Desktop 256px) -->
+    <aside aria-label="Admin Console Navigation" class="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 shrink-0 bg-surface-container border-r admin-hairline min-h-screen sticky top-0 self-start p-gutter-xl gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xl">
+
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+            <circle cx="24" cy="24" r="22" fill="#111111"></circle>
+            <circle cx="24" cy="24" r="19.5" stroke="#C9A96E" stroke-width="1"></circle>
+            <path d="M24 12 C24 10.1 25.6 9 27.1 9.6 C28.4 10.1 28.8 11.7 27.7 12.8 L24 15.5" stroke="#C9A96E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M12 21.5 L24 15.5 L36 21.5" stroke="#C9A96E" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M13.5 23.5 L17.8 34.5 L24 25 L30.2 34.5 L34.5 23.5" stroke="#FAF7F2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M19 23.5 L29 34.5 M29 23.5 L19 34.5" stroke="#C9A96E" stroke-width="1.15" stroke-linecap="round"></path>
+            <path d="M24 37.5 L25.6 39.1 L24 40.7 L22.4 39.1 Z" fill="#C9A96E"></path>
+          </svg>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold uppercase leading-none">
+              ADMIN CONSOLE · PU
+            </span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-widest text-on-surface uppercase leading-none mt-1">
+              WARDROBEX
+            </span>
+          </div>
+        </div>
+
+        <div class="h-px w-full border-t admin-hairline" aria-hidden="true"></div>
+
+        <!-- Sidebar Navigation Items -->
+        <nav aria-label="Moderation Sections" class="flex flex-col gap-gutter-xs">
+          <button type="button" data-nav="overview" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full bg-deep-obsidian text-warm-ivory shadow-sm border-l-2 border-champagne-gold transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-champagne-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+            </span>
+          </button>
+
+          <button type="button" data-nav="verifications" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-warm-ivory transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ID Verifications</span>
+            </span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full badge-amber font-label text-label-sm tabular-nums leading-none">
+              4
+            </span>
+          </button>
+
+          <button type="button" data-nav="reports" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-warm-ivory transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Safety Reports</span>
+            </span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full badge-crimson font-label text-label-sm tabular-nums leading-none">
+              2
+            </span>
+          </button>
+
+          <button type="button" data-nav="directory" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-warm-ivory transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Users Directory</span>
+            </span>
+          </button>
+
+          <button type="button" data-nav="listings" class="sidebar-nav-btn w-full flex items-center justify-between px-gutter-md py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface hover:bg-warm-ivory transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Listings Monitor</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer (Pinned Bottom) -->
+      <div class="flex flex-col gap-gutter-md pt-gutter-lg border-t admin-hairline">
+        <div class="admin-soft-ivory border admin-hairline rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+              Ayush Kumar Singh
+            </span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full badge-amber font-label text-label-sm uppercase leading-none">
+              ADMIN
+            </span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            PU Campus Administrator
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border admin-hairline bg-surface-container text-on-surface font-label text-label-md hover:bg-warm-ivory transition-colors duration-state-change ease-state-change">
+            <span>Open Student App</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">north_east</span>
+          </button>
+          <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full badge-crimson font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="sticky top-0 z-30 bg-warm-ivory/95 backdrop-blur-md border-b admin-hairline">
+        <div class="px-gutter-lg lg:px-section py-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <button type="button" aria-label="Open admin navigation drawer" class="lg:hidden inline-flex items-center justify-center p-gutter-sm rounded-full border admin-hairline bg-surface-container text-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+            </button>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold uppercase leading-none">
+                PARUL UNIVERSITY · MODERATION DESK
+              </span>
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface leading-tight mt-0.5">
+                Campus Overview
+              </h1>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm sm:gap-gutter-md shrink-0">
+            <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full badge-sage font-label text-label-sm uppercase">
+              <span aria-hidden="true">•</span>
+              <span>LIVE FIRESTORE</span>
+            </span>
+
+            <label class="relative hidden md:flex items-center">
+              <span class="material-symbols-outlined text-body-lg text-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Search metrics, hostels, fests..." class="w-64 pl-9 pr-gutter-lg py-gutter-sm rounded-full border admin-hairline bg-surface-container font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-champagne-gold">
+            </label>
+
+            <button type="button" id="refresh-overview-btn" aria-label="Refresh campus overview" class="inline-flex items-center justify-center p-gutter-sm rounded-full border admin-hairline bg-surface-container text-on-surface hover:border-champagne-gold transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-gutter-lg lg:px-section py-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- 1. Executive KPI Strip -->
+        <section aria-label="Campus KPIs" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg items-stretch">
+          <div class="admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-md h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Active Rentals</span>
+              <span class="w-9 h-9 rounded-full admin-soft-ivory border admin-hairline inline-flex items-center justify-center text-antique-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">checkroom</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums leading-none">148</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">+18% during Dhoom Fest week</span>
+            </div>
+          </div>
+
+          <div class="admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-md h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">Verified Students</span>
+              <span class="w-9 h-9 rounded-full badge-sage inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums leading-none">1,284</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">4 ID verifications pending</span>
+            </div>
+          </div>
+
+          <div class="admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-md h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">7-Day Escrow</span>
+              <span class="w-9 h-9 rounded-full admin-soft-ivory border admin-hairline inline-flex items-center justify-center text-antique-gold">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums leading-none">₹1,42,800</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">₹2,700 held across 2 disputes</span>
+            </div>
+          </div>
+
+          <div class="admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-md h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant uppercase">On-Time Handover</span>
+              <span class="w-9 h-9 rounded-full badge-sage inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums leading-none">97.4%</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Main Food Court &amp; PPT</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Analytics & Handover Spots Row -->
+        <section aria-label="Campus Rental Trends" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+
+          <!-- Weekly Demand Chart -->
+          <div class="lg:col-span-7 admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-xl h-full">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold uppercase">RENTAL VELOCITY</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                  Weekly Campus Bookings
+                </h2>
+              </div>
+
+              <div class="inline-flex items-center p-gutter-xs rounded-full admin-soft-ivory border admin-hairline gap-gutter-xs" role="tablist" aria-label="Time range">
+                <button type="button" data-range="7d" class="range-btn px-gutter-md py-gutter-xs rounded-full bg-deep-obsidian text-warm-ivory font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  7 Days
+                </button>
+                <button type="button" data-range="30d" class="range-btn px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  30 Days
+                </button>
+                <button type="button" data-range="fest" class="range-btn px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+                  Dhoom Fest
+                </button>
+              </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div id="velocity-chart" class="grid grid-cols-7 gap-gutter-md items-end pt-gutter-lg border-b admin-hairline pb-gutter-md min-h-56">
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14</span>
+                <div class="w-full max-w-10 rounded-t-md bg-deep-obsidian/85 h-20"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Mon</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">19</span>
+                <div class="w-full max-w-10 rounded-t-md bg-deep-obsidian/85 h-28"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tue</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">22</span>
+                <div class="w-full max-w-10 rounded-t-md bg-deep-obsidian/85 h-32"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Wed</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">26</span>
+                <div class="w-full max-w-10 rounded-t-md bg-deep-obsidian h-36"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Thu</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold tabular-nums">38</span>
+                <div class="w-full max-w-10 rounded-t-md bg-champagne-gold h-48"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Fri</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold tabular-nums">41</span>
+                <div class="w-full max-w-10 rounded-t-md bg-champagne-gold h-52"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sat</span>
+              </div>
+              <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">29</span>
+                <div class="w-full max-w-10 rounded-t-md bg-deep-obsidian h-40"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sun</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-lg">
+                <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+                  <span class="w-3 h-3 rounded-sm bg-deep-obsidian inline-block" aria-hidden="true"></span>
+                  <span>Standard Weekday</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+                  <span class="w-3 h-3 rounded-sm bg-champagne-gold inline-block" aria-hidden="true"></span>
+                  <span>Fest Peak (Fri–Sat)</span>
+                </span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+                Total: 189 completed handovers
+              </span>
+            </div>
+          </div>
+
+          <!-- Top Handover Spots -->
+          <div class="lg:col-span-5 admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold uppercase">CAMPUS LOGISTICS</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                Top Handover Spots
+              </h2>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Main Food Court</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">42%</span>
+                </div>
+                <div class="w-full h-2 rounded-full admin-soft-ivory overflow-hidden">
+                  <div class="h-full w-5/12 rounded-full bg-deep-obsidian"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PPT (Parul Polytechnic)</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">24%</span>
+                </div>
+                <div class="w-full h-2 rounded-full admin-soft-ivory overflow-hidden">
+                  <div class="h-full w-3/12 rounded-full bg-champagne-gold"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Grenzy Food Court</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">16%</span>
+                </div>
+                <div class="w-full h-2 rounded-full admin-soft-ivory overflow-hidden">
+                  <div class="h-full w-2/12 rounded-full bg-deep-obsidian/70"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Capitol Crust</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">11%</span>
+                </div>
+                <div class="w-full h-2 rounded-full admin-soft-ivory overflow-hidden">
+                  <div class="h-full w-1/12 rounded-full bg-deep-obsidian/50"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Utopia Food Court</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">7%</span>
+                </div>
+                <div class="w-full h-2 rounded-full admin-soft-ivory overflow-hidden">
+                  <div class="h-full w-1/12 rounded-full bg-champagne-gold/70"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-soft-ivory border admin-hairline rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                CCTV-covered daytime zones
+              </span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full badge-sage font-label text-label-sm uppercase leading-none">
+                ACTIVE
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Institute Activity & Moderator Queue -->
+        <section aria-label="Institute Breakdown and Action Queue" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+
+          <!-- Institute Activity Table -->
+          <div class="lg:col-span-7 admin-card rounded-xl overflow-hidden flex flex-col justify-between h-full">
+            <div class="p-gutter-xl border-b admin-hairline flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold uppercase">INSTITUTE DISTRIBUTION</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                  Top Contributing Institutes
+                </h2>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+                Updated 4 mins ago
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="admin-soft-ivory border-b admin-hairline">
+                    <th class="px-gutter-xl py-gutter-md font-label text-label-sm text-on-surface-variant uppercase">Institute</th>
+                    <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant uppercase">Verified</th>
+                    <th class="px-gutter-lg py-gutter-md font-label text-label-sm text-on-surface-variant uppercase">Listings</th>
+                    <th class="px-gutter-xl py-gutter-md font-label text-label-sm text-on-surface-variant uppercase text-right">7d GMV</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y admin-hairline">
+                  <tr class="hover:bg-warm-ivory/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-xl py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PIET</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tagore &amp; Teresa Bhawan</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">418</td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">112</td>
+                    <td class="px-gutter-xl py-gutter-md font-label text-label-lg text-on-surface tabular-nums text-right">₹54,200</td>
+                  </tr>
+                  <tr class="hover:bg-warm-ivory/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-xl py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Parul Institute of Design (PID)</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sarojini &amp; Kalpana Bhawan</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">296</td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">94</td>
+                    <td class="px-gutter-xl py-gutter-md font-label text-label-lg text-on-surface tabular-nums text-right">₹46,850</td>
+                  </tr>
+                  <tr class="hover:bg-warm-ivory/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-xl py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PIT</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Atal &amp; Ratan Tata Bhawan</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">342</td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">68</td>
+                    <td class="px-gutter-xl py-gutter-md font-label text-label-lg text-on-surface tabular-nums text-right">₹26,400</td>
+                  </tr>
+                  <tr class="hover:bg-warm-ivory/60 transition-colors duration-state-change ease-state-change">
+                    <td class="px-gutter-xl py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">PIMR</span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Management &amp; Hostel Block C</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">228</td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface tabular-nums">38</td>
+                    <td class="px-gutter-xl py-gutter-md font-label text-label-lg text-on-surface tabular-nums text-right">₹15,350</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Moderator Action Queue -->
+          <div class="lg:col-span-5 admin-card rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-antique-gold uppercase">MODERATION QUEUE</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                Needs Attention Today
+              </h2>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="p-gutter-md rounded-lg border admin-hairline bg-surface-container flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-10 h-10 rounded-full badge-amber inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">4 Student ID Verifications</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Oldest waiting 22 mins</span>
+                  </div>
+                </div>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-deep-obsidian text-warm-ivory font-label text-label-md hover:opacity-90 transition-opacity duration-state-change ease-state-change shrink-0">
+                  Review
+                </button>
+              </div>
+
+              <div class="p-gutter-md rounded-lg border admin-hairline bg-surface-container flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-10 h-10 rounded-full badge-crimson inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">2 Open Safety Disputes</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">₹2,700 escrow held</span>
+                  </div>
+                </div>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full border admin-hairline bg-surface-container text-on-surface font-label text-label-md hover:bg-warm-ivory transition-colors duration-state-change ease-state-change shrink-0">
+                  Triage
+                </button>
+              </div>
+
+              <div class="p-gutter-md rounded-lg border admin-hairline bg-surface-container flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="w-10 h-10 rounded-full admin-soft-ivory border admin-hairline inline-flex items-center justify-center text-antique-gold shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">3 Flagged Closet Listings</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Photo &amp; deposit cap checks</span>
+                  </div>
+                </div>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded-full border admin-hairline bg-surface-container text-on-surface font-label text-label-md hover:bg-warm-ivory transition-colors duration-state-change ease-state-change shrink-0">
+                  Inspect
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-gutter-md border-t admin-hairline flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Moderation SLA: 99.1% within 6h
+              </span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full badge-sage font-label text-label-sm uppercase leading-none">
+                HEALTHY
+              </span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var rangeButtons = document.querySelectorAll('.range-btn');
+      rangeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          rangeButtons.forEach(function (b) {
+            b.classList.remove('bg-deep-obsidian', 'text-warm-ivory');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-deep-obsidian', 'text-warm-ivory');
+          btn.classList.remove('text-on-surface-variant');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

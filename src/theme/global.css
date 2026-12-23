@@ -2,7 +2,7 @@
    WardrobeX Global Styles
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+/* Fonts loaded via Google Fonts in index.html (Playfair Display + Plus Jakarta Sans) */
 
 /* ---- CSS Reset ---- */
 *,
@@ -28,7 +28,108 @@ body {
   color: var(--text-primary);
   background-color: var(--bg-primary);
   overflow-x: hidden;
+  position: relative;
   transition: background-color var(--transition-slow), color var(--transition-slow);
+}
+
+/* ---- Subtle Ambient Light Orbs for iPhone Liquid Glass Refraction ---- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(620px circle at 12% 10%, var(--ambient-orb-1), transparent 62%),
+    radial-gradient(560px circle at 88% 18%, var(--ambient-orb-2), transparent 60%),
+    radial-gradient(680px circle at 52% 92%, var(--ambient-orb-3), transparent 65%);
+}
+
+/* ---- Cohesive iPhone Liquid Glass Surfaces ---- */
+.wx-pdp-card,
+.wx-summary-card,
+.wx-profile-hero,
+.wx-profile-details-card,
+.wx-wizard-card,
+.wx-chat-box,
+.wx-chat-side,
+.wx-bookings-card,
+.wx-wallet-card,
+.wx-inbox-card,
+.wx-verify-gate,
+.wx-checkout-card,
+.wx-rentals-panel,
+.wx-lend-card,
+.wx-explore-search,
+.listing-card {
+  background: var(--liquid-glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow: var(--liquid-glass-shadow);
+}
+
+.wx-trust-modal,
+.wx-profile-pass-modal,
+.wx-pass-modal,
+.wx-modal-card,
+.wx-admin-modal {
+  background: var(--liquid-glass-modal);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow: var(--liquid-glass-shadow);
+}
+
+.listing-card-heart,
+.wx-pdp-icon-btn {
+  background: var(--liquid-glass-strong);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ---- Dark / Light Theme Circular Ripple View Transition ---- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.wx-theme-animating,
+html.wx-theme-animating body,
+html.wx-theme-animating * {
+  transition: none !important;
+}
+
+.wx-theme-toggle-btn {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 200ms ease-out, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms ease-out;
+}
+
+.wx-theme-toggle-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.22);
+}
+
+.wx-theme-toggle-btn:active {
+  transform: scale(0.92);
+}
+
+.wx-theme-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #root {

@@ -1,32 +1,43 @@
 /**
  * Chat Screen
- * Real-time messaging with a specific user.
+ * Real-time PU Campus handover conversation view adapted from Stitch PUChatConversation.html.
  */
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronLeft, Send, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, Send, Image as ImageIcon, CheckCheck, QrCode, Flag } from 'lucide-react';
+import { LUXURY_EASE } from '../utils/motion';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useAuth } from '../context/AuthContext';
 import { subscribeToChatMessages, sendMessage, getUserById, markMessagesSeen } from '../services/chat';
 import { getBookingById } from '../services/bookings';
 import { uploadImage } from '../services/cloudinary';
-import { getRelativeTime, formatDate } from '../utils/formatters';
+import { getRelativeTime, formatDate, formatPrice } from '../utils/formatters';
+import { extractPickupPoint } from '../utils/trust';
+import {
+  TrustBadge,
+  SafetyRulesCard,
+  ReportUserModal,
+  HandoverFlowModal,
+  ReportNoticeBanner,
+} from '../components/common/TrustComponents';
 import './ChatScreen.css';
 
 export default function ChatScreen() {
   const { chatId } = useParams();
-  const { user } = useAuth();
+  const { user, userData } = useAuth();
   const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [otherUser, setOtherUser] = useState(null);
-  
   const [chatData, setChatData] = useState(null);
   const [bookingData, setBookingData] = useState(null);
   const [quickReplies, setQuickReplies] = useState([]);
+  const [showPassModal, setShowPassModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -43,8 +54,8 @@ export default function ChatScreen() {
       if (snap.exists()) {
         const data = snap.data();
         setChatData(data);
-        
-        const otherId = data.participants.find(p => p !== user.uid);
+
+        const otherId = data.participants.find((p) => p !== user.uid);
         if (otherId) {
           const oUser = await getUserById(otherId);
           setOtherUser(oUser);
@@ -53,10 +64,12 @@ export default function ChatScreen() {
         if (data.bookingId) {
           const booking = await getBookingById(data.bookingId);
           setBookingData(booking);
-          const isOwner = booking.ownerId === user.uid;
-          setQuickReplies(isOwner 
-            ? ['📍 Share Pickup Location', '📞 Share Phone Number', '✅ Confirm Address']
-            : ['🚗 I need delivery', '🕒 What time should we meet?', '🙏 Thank you']
+          const isOwner = booking?.ownerId === user.uid;
+          const spot = extractPickupPoint(booking?.note);
+          setQuickReplies(
+            isOwner
+              ? [`Confirm pickup at ${spot}`, 'Outfit is ready for pickup', `Reached ${spot}`]
+              : [`On my way to ${spot}`, 'Confirmed pickup time', `Reached ${spot}`]
           );
         }
       }
@@ -70,12 +83,19 @@ export default function ChatScreen() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  useEffect(() => {
+    if (otherUser?.uid) {
+      setIsBlocked((userData?.blockedUsers || []).includes(otherUser.uid));
+    }
+  }, [otherUser?.uid, userData?.blockedUsers]);
+
   const handleQuickReply = (reply) => {
     setNewMessage(reply);
-    setQuickReplies(quickReplies.filter(r => r !== reply));
+    setQuickReplies(quickReplies.filter((r) => r !== reply));
   };
 
-  const handleSend = async () => {
+  const handleSend = async (e) => {
+    e?.preventDefault();
     if (!newMessage.trim() || sending) return;
     setSending(true);
     try {
@@ -99,107 +119,233 @@ export default function ChatScreen() {
     }
   };
 
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
+  const pickupPoint = extractPickupPoint(bookingData?.note);
+  const userRole = bookingData?.ownerId === user?.uid ? 'owner' : 'renter';
 
   return (
-    <div className="chat-screen">
-      <div className="chat-header">
-        <button className="chat-back-btn" onClick={() => navigate('/chat')}>
-          <ChevronLeft size={24} />
-        </button>
-        <div className="chat-header-info">
-          <div className="chat-header-avatar">
-            {otherUser?.photo ? <img src={otherUser.photo} alt="" /> : <span>?</span>}
-          </div>
-          <div>
-            <p className="chat-header-name">{otherUser?.name || 'Chat'}</p>
-            <p className="chat-header-status">Online</p>
-          </div>
+    <div className="wx-chat-page">
+      <div className="wx-chat-shell">
+        <div className="wx-chat-topbar">
+          <button type="button" className="wx-pdp-back" onClick={() => navigate('/chat')}>
+            <ChevronLeft size={18} />
+            <span>Back to Messages</span>
+          </button>
+        </div>
+
+        <div className={`wx-chat-grid ${bookingData ? 'has-booking' : ''}`}>
+          <section className="wx-chat-box">
+            {/* Header */}
+            <div className="wx-chat-head">
+              <div
+                className="wx-chat-head-left"
+                onClick={() => otherUser?.uid && navigate(`/profile/${otherUser.uid}`)}
+                style={{ cursor: otherUser?.uid ? 'pointer' : 'default' }}
+                title={otherUser?.uid ? 'View student profile' : undefined}
+              >
+                <div className="wx-chat-avatar-wrap">
+                  <div className="wx-thread-avatar" style={{ width: 44, height: 44 }}>
+                    {otherUser?.photo ? <img src={otherUser.photo} alt="" /> : <span>{(otherUser?.name || '?')[0].toUpperCase()}</span>}
+                  </div>
+                  <span className="wx-chat-online-dot" aria-hidden="true" />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 15, fontWeight: 500, color: 'var(--text-primary)' }}>
+                      {otherUser?.name || 'PU Student'}
+                    </span>
+                    {otherUser && <TrustBadge userData={otherUser} compact />}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {otherUser?.institute || otherUser?.location || chatData?.listingTitle || 'Parul University · Campus Member'}
+                    {otherUser?.rating ? ` · ${otherUser.rating} ★` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                {otherUser && (
+                  <button
+                    type="button"
+                    className="wx-report-trigger"
+                    onClick={() => setShowReportModal(true)}
+                  >
+                    <Flag size={12} />
+                    <span>Report</span>
+                  </button>
+                )}
+                {chatData?.listingId && (
+                  <button
+                    type="button"
+                    className="wx-filter-chip"
+                    onClick={() => navigate(`/listing/${chatData.listingId}`)}
+                  >
+                    View Outfit
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Pinned Booking Banner */}
+            {bookingData && (
+              <div className="wx-chat-banner">
+                <div className="wx-chat-banner-info">
+                  <strong>{bookingData.listingTitle}</strong>
+                  <span className="wx-chat-banner-meta">
+                    {formatDate(bookingData.startDate)} → {formatDate(bookingData.endDate)} · {pickupPoint}
+                  </span>
+                </div>
+                <span className="wx-thread-tag" style={{ textTransform: 'uppercase' }}>{bookingData.status}</span>
+              </div>
+            )}
+
+            {/* Messages */}
+            <div className="wx-chat-messages">
+              {messages.map((msg) => {
+                if (msg.senderType === 'system') {
+                  return (
+                    <div key={msg.id} className="wx-msg-system">
+                      {msg.text.split('\n').map((line, idx) => (
+                        <span key={idx}>{line}<br /></span>
+                      ))}
+                    </div>
+                  );
+                }
+
+                const isOwn = msg.senderId === user?.uid;
+                return (
+                  <motion.div
+                    key={msg.id}
+                    className={`wx-msg-row ${isOwn ? 'is-own' : 'is-other'}`}
+                    initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.24, ease: LUXURY_EASE }}
+                  >
+                    {msg.imageUrl && <img src={msg.imageUrl} alt="Shared" className="wx-msg-img" />}
+                    {msg.text && <div className="wx-msg-bubble">{msg.text}</div>}
+                    <span className="wx-msg-time">
+                      {msg.timestamp ? getRelativeTime(msg.timestamp.toDate ? msg.timestamp.toDate() : new Date(msg.timestamp)) : ''}
+                      {isOwn && msg.seen && <CheckCheck size={13} color="#856834" />}
+                    </span>
+                  </motion.div>
+                );
+              })}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {isBlocked && (
+              <div style={{ padding: '10px 16px', background: 'var(--surface-card)', borderTop: '1px solid var(--border-light)' }}>
+                <ReportNoticeBanner targetName={otherUser?.name} />
+              </div>
+            )}
+
+            {/* Quick Replies */}
+            {!isBlocked && quickReplies.length > 0 && (
+              <div className="wx-quick-replies">
+                {quickReplies.map((reply) => (
+                  <button key={reply} type="button" className="wx-quick-chip" onClick={() => handleQuickReply(reply)}>
+                    {reply}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Composer */}
+            <form className="wx-chat-composer" onSubmit={handleSend}>
+              <button
+                type="button"
+                className="wx-pdp-icon-btn"
+                style={{ width: 40, height: 40, border: 'none' }}
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Attach image"
+                disabled={isBlocked}
+              >
+                <ImageIcon size={18} />
+              </button>
+              <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageSend} hidden disabled={isBlocked} />
+              <input
+                type="text"
+                placeholder={isBlocked ? 'Messaging disabled for blocked user' : `Message ${otherUser?.name ? otherUser.name.split(' ')[0] : 'member'} about campus handover...`}
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                className="wx-chat-input"
+                disabled={isBlocked}
+              />
+              <button type="submit" className="wx-chat-send" disabled={isBlocked || !newMessage.trim() || sending}>
+                <span>Send</span>
+                <Send size={14} />
+              </button>
+            </form>
+          </section>
+
+          {bookingData && (
+            <aside className="wx-chat-side">
+              <span className="wx-chat-pass-eyebrow">Campus Handover Pass</span>
+              <h2 className="wx-chat-pass-title">{bookingData.listingTitle}</h2>
+
+              <div className="wx-summary-rows wx-chat-pass-rows">
+                <div className="wx-summary-row">
+                  <span>Pickup Point</span>
+                  <strong>{pickupPoint}</strong>
+                </div>
+                <div className="wx-summary-row">
+                  <span>Dates</span>
+                  <strong>{formatDate(bookingData.startDate)} – {formatDate(bookingData.endDate)}</strong>
+                </div>
+                <div className="wx-summary-row">
+                  <span>Rental</span>
+                  <strong>{formatPrice(bookingData.amount || 0)}</strong>
+                </div>
+                <div className="wx-summary-row">
+                  <span>Security Deposit</span>
+                  <strong className="wx-chat-gold-value">
+                    {formatPrice(bookingData.deposit || 0)}
+                  </strong>
+                </div>
+                <div className="wx-summary-total">
+                  <span>Total</span>
+                  <span>{formatPrice(bookingData.totalAmount || bookingData.amount || 0)}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="wx-chat-pass-btn"
+                onClick={() => setShowPassModal(true)}
+              >
+                <QrCode size={17} />
+                <span>Handover Pass, PIN &amp; Photos</span>
+              </button>
+
+              <SafetyRulesCard compact />
+            </aside>
+          )}
         </div>
       </div>
 
-      {bookingData && (
-        <div className="chat-booking-banner">
-          <div className="banner-info">
-            <p className="banner-title">Booking {bookingData.status}</p>
-            <p className="banner-dates">{formatDate(bookingData.startDate)} → {formatDate(bookingData.endDate)}</p>
-          </div>
-          <div className={`banner-status-badge status-${bookingData.status}`}>
-            {bookingData.status.toUpperCase()}
-          </div>
-        </div>
+      {showPassModal && bookingData && (
+        <HandoverFlowModal
+          booking={bookingData}
+          role={userRole}
+          onClose={() => setShowPassModal(false)}
+          onUpdated={(updated) => setBookingData(updated)}
+        />
       )}
 
-      <div className="chat-messages">
-        {messages.map((msg, i) => {
-          if (msg.senderType === 'system') {
-            return (
-              <motion.div key={msg.id} className="chat-bubble-system" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                <div className="system-bubble-content">
-                  {msg.text.split('\n').map((line, idx) => (
-                    <span key={idx}>{line}<br/></span>
-                  ))}
-                </div>
-              </motion.div>
-            );
-          }
-
-          const isOwn = msg.senderId === user?.uid;
-          return (
-            <motion.div
-              key={msg.id}
-              className={`chat-bubble ${isOwn ? 'own' : 'other'}`}
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.2 }}
-            >
-              {msg.imageUrl && (
-                <img src={msg.imageUrl} alt="Shared" className="chat-image" />
-              )}
-              {msg.text && <p className="chat-text">{msg.text}</p>}
-              <span className="chat-time">
-                {msg.timestamp ? getRelativeTime(msg.timestamp.toDate ? msg.timestamp.toDate() : new Date(msg.timestamp)) : ''}
-                {isOwn && msg.seen && ' ✓✓'}
-              </span>
-            </motion.div>
-          );
-        })}
-        <div ref={messagesEndRef} />
-      </div>
-
-      <div className="chat-input-wrapper">
-        {quickReplies.length > 0 && (
-          <div className="quick-replies-bar">
-            {quickReplies.map(reply => (
-              <button key={reply} className="quick-reply-chip" onClick={() => handleQuickReply(reply)}>
-                {reply}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="chat-input-bar">
-          <button className="chat-attach-btn" onClick={() => fileInputRef.current?.click()}>
-            <ImageIcon size={20} />
-          </button>
-          <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageSend} hidden />
-          <input
-          type="text"
-          placeholder="Type a message..."
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          onKeyPress={handleKeyPress}
-          className="chat-input"
+      {otherUser && user && (
+        <ReportUserModal
+          open={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          reporterId={user.uid}
+          reporterName={userData?.name || user.displayName || ''}
+          targetUserId={otherUser.uid}
+          targetName={otherUser.name || 'Student'}
+          bookingId={bookingData?.id}
+          chatId={chatId}
+          listingId={chatData?.listingId}
+          isBlocked={isBlocked}
+          onBlockChanged={(next) => setIsBlocked(next)}
         />
-          <button className="chat-send-btn" onClick={handleSend} disabled={!newMessage.trim() || sending}>
-            <Send size={20} />
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

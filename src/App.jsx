@@ -2,9 +2,12 @@
  * WardrobeX — Main Application
  * Routes, providers, and layout composition.
  */
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { PageTransition } from './utils/motion';
 import Navbar from './components/layout/Navbar';
 import BottomNav from './components/layout/BottomNav';
 
@@ -22,6 +25,9 @@ import BookingScreen from './screens/BookingScreen';
 import ChatListScreen from './screens/ChatListScreen';
 import ChatScreen from './screens/ChatScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import EditProfileScreen from './screens/EditProfileScreen';
+import StudentVerificationScreen from './screens/StudentVerificationScreen';
+import AdminVerificationsScreen from './screens/AdminVerificationsScreen';
 import NotificationsScreen from './screens/NotificationsScreen';
 import ForgotPasswordScreen from './screens/ForgotPasswordScreen';
 import VerifyResetOtpScreen from './screens/VerifyResetOtpScreen';
@@ -80,90 +86,149 @@ function AppLayout({ children }) {
   );
 }
 
-function App() {
+function LoginGate({ hasEntered, onEnter }) {
+  const { user, loading } = useAuth();
+
+  if (loading) return null;
+  if (!user && !hasEntered) {
+    return <SplashScreen onEnter={onEnter} />;
+  }
+  return <LoginScreen />;
+}
+
+function AnimatedRoutes({ hasEnteredAtelier, onEnterAtelier }) {
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [location.pathname]);
+
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/" element={<SplashScreen />} />
-            <Route path="/onboarding" element={<OnboardingScreen />} />
-            <Route path="/login" element={<LoginScreen />} />
-            <Route path="/signup" element={<SignupScreen />} />
-            <Route path="/verify-email" element={<VerifyEmailScreen />} />
-            <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
-            <Route path="/verify-reset-otp" element={<VerifyResetOtpScreen />} />
-            <Route path="/reset-password" element={<ResetPasswordScreen />} />
+    <AnimatePresence mode="wait" initial={false}>
+      <Routes location={location} key={location.pathname}>
+        {/* Public Routes (Splash handles its own cinematic exit) */}
+        <Route path="/" element={<SplashScreen onEnter={onEnterAtelier} />} />
+        <Route path="/onboarding" element={<PageTransition><OnboardingScreen /></PageTransition>} />
+        <Route
+          path="/login"
+          element={
+            <LoginGate
+              hasEntered={hasEnteredAtelier}
+              onEnter={onEnterAtelier}
+            />
+          }
+        />
+        <Route path="/signup" element={<PageTransition><SignupScreen /></PageTransition>} />
+        <Route path="/verify-email" element={<PageTransition><VerifyEmailScreen /></PageTransition>} />
+        <Route path="/forgot-password" element={<PageTransition><ForgotPasswordScreen /></PageTransition>} />
+        <Route path="/verify-reset-otp" element={<PageTransition><VerifyResetOtpScreen /></PageTransition>} />
+        <Route path="/reset-password" element={<PageTransition><ResetPasswordScreen /></PageTransition>} />
 
-            {/* Protected Routes */}
-            <Route path="/home" element={
-              <ProtectedRoute>
-                <AppLayout><HomeScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/explore" element={
-              <ProtectedRoute>
-                <AppLayout><ExploreScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/listing/new" element={
-              <ProtectedRoute>
-                <AppLayout><AddListingScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/listing/:id/edit" element={
-              <ProtectedRoute>
-                <AppLayout><AddListingScreen editMode={true} /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/listing/:id" element={
-              <ProtectedRoute>
-                <ProductDetailScreen />
-              </ProtectedRoute>
-            } />
-            <Route path="/listing/:id/book" element={
-              <ProtectedRoute>
-                <BookingScreen />
-              </ProtectedRoute>
-            } />
-            <Route path="/chat" element={
-              <ProtectedRoute>
-                <AppLayout><ChatListScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/chat/:chatId" element={
-              <ProtectedRoute>
-                <ChatScreen />
-              </ProtectedRoute>
-            } />
-            <Route path="/profile" element={
-              <ProtectedRoute>
-                <AppLayout><ProfileScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/settings" element={
-              <ProtectedRoute>
-                <SettingsScreen />
-              </ProtectedRoute>
-            } />
-            <Route path="/profile/:userId" element={
-              <ProtectedRoute>
-                <AppLayout><ProfileScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
-            <Route path="/notifications" element={
-              <ProtectedRoute>
-                <AppLayout><NotificationsScreen /></AppLayout>
-              </ProtectedRoute>
-            } />
+        {/* Protected Routes */}
+        <Route path="/home" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><HomeScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/explore" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><ExploreScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/listing/new" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><AddListingScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/listing/:id/edit" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><AddListingScreen editMode={true} /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/listing/:id" element={
+          <ProtectedRoute>
+            <PageTransition><ProductDetailScreen /></PageTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/listing/:id/book" element={
+          <ProtectedRoute>
+            <PageTransition><BookingScreen /></PageTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/chat" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><ChatListScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/chat/:chatId" element={
+          <ProtectedRoute>
+            <PageTransition><ChatScreen /></PageTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><ProfileScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/settings" element={
+          <ProtectedRoute>
+            <PageTransition><SettingsScreen /></PageTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/verify-student" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><StudentVerificationScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin" element={
+          <ProtectedRoute>
+            <PageTransition><AdminVerificationsScreen initialSection="overview" /></PageTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/verifications" element={
+          <ProtectedRoute>
+            <PageTransition><AdminVerificationsScreen initialSection="verifications" /></PageTransition>
+          </ProtectedRoute>
+        } />
+        <Route path="/profile/edit" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><EditProfileScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/profile/:userId" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><ProfileScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/notifications" element={
+          <ProtectedRoute>
+            <AppLayout><PageTransition><NotificationsScreen /></PageTransition></AppLayout>
+          </ProtectedRoute>
+        } />
 
-            {/* Catch-all */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Router>
-      </AuthProvider>
-    </ThemeProvider>
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  const [hasEnteredAtelier, setHasEnteredAtelier] = useState(false);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <Router>
+            <AnimatedRoutes
+              hasEnteredAtelier={hasEnteredAtelier}
+              onEnterAtelier={() => setHasEnteredAtelier(true)}
+            />
+          </Router>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 

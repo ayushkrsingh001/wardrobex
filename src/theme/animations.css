@@ -209,3 +209,58 @@
   opacity: 0;
   transition: opacity 200ms ease-in;
 }
+
+/* ---- Tactile Press Feedback (GPU transform only) ---- */
+.wx-wiz-btn-primary,
+.wx-pdp-btn-primary,
+.wx-pdp-btn-secondary,
+.wx-apply-btn,
+.wx-chat-send,
+.wx-chat-pass-btn,
+.wx-trust-btn-primary,
+.wx-trust-btn-ghost,
+.wx-admin-btn,
+.wx-home-hero-search-btn,
+.wx-booking-btn-secondary,
+.wx-lender-profile-btn {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out,
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.wx-wiz-btn-primary:active:not(:disabled),
+.wx-pdp-btn-primary:active:not(:disabled),
+.wx-pdp-btn-secondary:active:not(:disabled),
+.wx-apply-btn:active:not(:disabled),
+.wx-chat-send:active:not(:disabled),
+.wx-chat-pass-btn:active:not(:disabled),
+.wx-trust-btn-primary:active:not(:disabled),
+.wx-trust-btn-ghost:active:not(:disabled),
+.wx-admin-btn:active:not(:disabled),
+.wx-home-hero-search-btn:active:not(:disabled),
+.wx-booking-btn-secondary:active:not(:disabled),
+.wx-lender-profile-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ---- Smooth Input / Select / Textarea Focus Transitions ---- */
+input,
+select,
+textarea {
+  transition: border-color 180ms ease-out, box-shadow 200ms ease-out, background-color 180ms ease-out;
+}
+
+/* ---- Reduced Motion Safety ---- */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

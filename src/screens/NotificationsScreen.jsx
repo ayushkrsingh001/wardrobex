@@ -7,6 +7,7 @@ import {
   subscribeToNotifications, 
   markNotificationRead, 
   markAllNotificationsRead,
+  deleteNotification,
   deleteAllNotifications
 } from '../services/notifications';
 import { formatDate } from '../utils/formatters';
@@ -39,11 +40,24 @@ export default function NotificationsScreen() {
     await markAllNotificationsRead(user.uid);
   };
 
+  const handleDeleteOne = async (id) => {
+    if (!user) return;
+    try {
+      await deleteNotification(user.uid, id);
+    } catch (err) {
+      console.error('Failed to delete notification:', err);
+    }
+  };
+
   const handleClearAll = async () => {
     if (!user) return;
-    const confirm = window.confirm("Are you sure you want to delete all notifications?");
-    if (confirm) {
-      await deleteAllNotifications(user.uid);
+    const confirmed = window.confirm('Are you sure you want to delete all notifications?');
+    if (confirmed) {
+      try {
+        await deleteAllNotifications(user.uid);
+      } catch (err) {
+        console.error('Failed to clear notifications:', err);
+      }
     }
   };
 
@@ -53,14 +67,10 @@ export default function NotificationsScreen() {
     }
     
     // Navigate based on type
-    if (notification.type.startsWith('booking_')) {
-      if (notification.type === 'booking_request') {
-        // As a seller, go to profile -> requests (we can just go to profile for now)
-        navigate('/profile');
-      } else {
-        // As a renter, booking accepted/rejected
-        navigate('/profile'); 
-      }
+    if (notification.type?.startsWith('booking_')) {
+      navigate('/profile');
+    } else if (notification.type?.startsWith('verification_')) {
+      navigate('/verify-student');
     } else if (notification.listingId) {
       navigate(`/listing/${notification.listingId}`);
     }
@@ -78,13 +88,15 @@ export default function NotificationsScreen() {
         
         <div className="header-actions">
           {unreadCount > 0 && (
-            <button className="header-action-btn" onClick={handleMarkAllRead} title="Mark all as read">
-              <CheckCheck size={20} />
+            <button type="button" className="header-action-btn" onClick={handleMarkAllRead} title="Mark all as read">
+              <CheckCheck size={16} />
+              <span>Mark Read</span>
             </button>
           )}
           {notifications.length > 0 && (
-            <button className="header-action-btn danger" onClick={handleClearAll} title="Clear all">
-              <Trash2 size={20} />
+            <button type="button" className="header-action-btn danger" onClick={handleClearAll} title="Clear all notifications">
+              <Trash2 size={15} />
+              <span>Clear All</span>
             </button>
           )}
         </div>
@@ -119,15 +131,28 @@ export default function NotificationsScreen() {
                       {notification.createdAt ? formatDate(notification.createdAt, 'relative') : 'Just now'}
                     </span>
                   </div>
-                  {!notification.read && (
-                    <button 
-                      className="mark-read-btn" 
-                      onClick={(e) => { e.stopPropagation(); handleMarkAsRead(notification.id); }}
-                      aria-label="Mark as read"
+                  <div className="notification-actions">
+                    {!notification.read && (
+                      <button
+                        type="button"
+                        className="mark-read-btn"
+                        onClick={(e) => { e.stopPropagation(); handleMarkAsRead(notification.id); }}
+                        aria-label="Mark as read"
+                        title="Mark as read"
+                      >
+                        <Check size={16} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="delete-notif-btn"
+                      onClick={(e) => { e.stopPropagation(); handleDeleteOne(notification.id); }}
+                      aria-label="Delete notification"
+                      title="Delete notification"
                     >
-                      <Check size={16} />
+                      <Trash2 size={15} />
                     </button>
-                  )}
+                  </div>
                 </motion.div>
               ))}
             </AnimatePresence>

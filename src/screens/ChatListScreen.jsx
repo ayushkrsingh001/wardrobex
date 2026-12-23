@@ -1,11 +1,10 @@
 /**
  * Chat List Screen
- * Shows all conversations with last message preview.
+ * Editorial messages inbox adapted from Stitch MessagesInbox.html.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Search, ShieldCheck, CheckCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getUserChats, getUserById } from '../services/chat';
 import { getRelativeTime } from '../utils/formatters';
@@ -16,6 +15,7 @@ export default function ChatListScreen() {
   const navigate = useNavigate();
   const [chats, setChats] = useState([]);
   const [chatUsers, setChatUsers] = useState({});
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,10 +26,9 @@ export default function ChatListScreen() {
     try {
       const data = await getUserChats(user.uid);
       setChats(data);
-      // Load participant info
       const userMap = {};
       for (const chat of data) {
-        const otherId = chat.participants.find(p => p !== user.uid);
+        const otherId = chat.participants.find((p) => p !== user.uid);
         if (otherId && !userMap[otherId]) {
           userMap[otherId] = await getUserById(otherId);
         }
@@ -42,68 +41,105 @@ export default function ChatListScreen() {
     }
   };
 
+  const filteredChats = useMemo(() => {
+    if (!search.trim()) return chats;
+    const q = search.toLowerCase();
+    return chats.filter((chat) => {
+      const otherId = chat.participants.find((p) => p !== user?.uid);
+      const otherUser = chatUsers[otherId];
+      return (
+        (otherUser?.name || '').toLowerCase().includes(q) ||
+        (chat.listingTitle || '').toLowerCase().includes(q) ||
+        (chat.lastMessage || '').toLowerCase().includes(q)
+      );
+    });
+  }, [chats, chatUsers, search, user?.uid]);
+
   return (
-    <div className="chat-list-screen">
-      <div className="chat-list-header page-container">
-        <h1>Messages</h1>
+    <main className="wx-inbox">
+      <section className="wx-inbox-header">
+        <div>
+          <p className="wx-home-eyebrow">Campus Inbox</p>
+          <h1 className="wx-home-title">Messages</h1>
+          <p className="wx-home-subtitle">
+            Direct conversations with campus students.
+          </p>
+        </div>
+
+        <span className="wx-inbox-pill">
+          <span className="wx-inbox-dot" aria-hidden="true" />
+          <span>{chats.length} {chats.length === 1 ? 'Conversation' : 'Conversations'}</span>
+        </span>
+      </section>
+
+      <div className="wx-explore-search" style={{ maxWidth: 440 }}>
+        <Search size={16} color="var(--text-muted)" />
+        <input
+          type="search"
+          placeholder="Search by collector, piece, or message..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
-      <div className="chat-list-body page-container">
-        {loading ? (
-          [...Array(5)].map((_, i) => (
-            <div key={i} className="chat-item-skeleton">
-              <div className="skeleton" style={{ width: 48, height: 48, borderRadius: '50%' }} />
-              <div style={{ flex: 1 }}>
-                <div className="skeleton" style={{ height: 14, width: '60%', marginBottom: 8 }} />
-                <div className="skeleton" style={{ height: 12, width: '80%' }} />
-              </div>
-            </div>
-          ))
-        ) : chats.length > 0 ? (
-          chats.map((chat, i) => {
-            const otherId = chat.participants.find(p => p !== user.uid);
+      {loading ? (
+        <div className="wx-inbox-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="skeleton" style={{ height: 58, borderRadius: 12 }} />
+          ))}
+        </div>
+      ) : filteredChats.length > 0 ? (
+        <section className="wx-inbox-card">
+          {filteredChats.map((chat) => {
+            const otherId = chat.participants.find((p) => p !== user.uid);
             const otherUser = chatUsers[otherId];
             return (
-              <motion.div
+              <div
                 key={chat.id}
-                className="chat-item"
+                className="wx-thread-row"
                 onClick={() => navigate(`/chat/${chat.id}`)}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
               >
-                <div className="chat-avatar">
-                  {otherUser?.photo ? (
-                    <img src={otherUser.photo} alt={otherUser.name} />
-                  ) : (
-                    <span>{(otherUser?.name || '?')[0]}</span>
-                  )}
-                </div>
-                <div className="chat-item-content">
-                  <div className="chat-item-header">
-                    <span className="chat-item-name">{otherUser?.name || 'User'}</span>
-                    <span className="chat-item-time">
-                      {chat.lastMessageTime ? getRelativeTime(chat.lastMessageTime.toDate ? chat.lastMessageTime.toDate() : new Date(chat.lastMessageTime)) : ''}
-                    </span>
+                <div className="wx-thread-left">
+                  <div className="wx-thread-avatar">
+                    {otherUser?.photo ? (
+                      <img src={otherUser.photo} alt={otherUser.name} />
+                    ) : (
+                      <span>{(otherUser?.name || '?')[0].toUpperCase()}</span>
+                    )}
                   </div>
-                  <p className="chat-item-preview">
-                    {chat.listingTitle && <span className="chat-listing-tag">{chat.listingTitle} · </span>}
-                    {chat.lastMessage || 'Start a conversation'}
-                  </p>
+                  <div className="wx-thread-content">
+                    <div className="wx-thread-top">
+                      <span className="wx-thread-name">{otherUser?.name || 'Member'}</span>
+                      {otherUser?.verified && <ShieldCheck size={14} color="#856834" />}
+                      {chat.listingTitle && <span className="wx-thread-tag">{chat.listingTitle}</span>}
+                    </div>
+                    <p className="wx-thread-preview">
+                      {chat.lastMessage || 'Start a conversation'}
+                    </p>
+                  </div>
                 </div>
-              </motion.div>
-            );
-          })
-        ) : (
-          <div className="empty-section">
-            <MessageCircle size={48} strokeWidth={1} style={{ color: 'var(--text-light)', marginBottom: 16 }} />
-            <h3>No messages yet</h3>
-            <p>Start chatting with listing owners</p>
-          </div>
-        )}
-      </div>
 
-      <div style={{ height: 'calc(var(--bottom-nav-height) + var(--space-xl))' }} />
-    </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                  <span className="wx-thread-time">
+                    {chat.lastMessageTime
+                      ? getRelativeTime(chat.lastMessageTime.toDate ? chat.lastMessageTime.toDate() : new Date(chat.lastMessageTime))
+                      : ''}
+                  </span>
+                  <CheckCheck size={15} color="var(--text-muted)" />
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      ) : (
+        <div className="wx-explore-empty">
+          <MessageCircle size={36} strokeWidth={1.25} color="var(--accent-gold-dark)" />
+          <h3>No messages yet</h3>
+          <p>Start a conversation with any listing owner to arrange fittings or pickup.</p>
+        </div>
+      )}
+
+      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
+    </main>
   );
 }
