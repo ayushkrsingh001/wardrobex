@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="WardrobeX" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -41,7 +41,7 @@
           }
           var appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
           if (appleStatus) {
-            appleStatus.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
+            appleStatus.setAttribute('content', 'black-translucent');
           }
         } catch (e) {
           // Storage may be unavailable in restricted/private webviews

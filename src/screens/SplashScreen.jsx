@@ -3,7 +3,7 @@
  * Adapted from Stitch PUSplash.html.
  * Stays on screen until the user clicks to transition smoothly into Sign In / Create Account.
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
@@ -15,6 +15,24 @@ export default function SplashScreen({ onEnter }) {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [exiting, setExiting] = useState(false);
+
+  // Keep iOS Dynamic Island / status bar dark (#111111) while SplashScreen is visible
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const prevThemeColor = meta?.getAttribute('content') || '#FAFAFA';
+    const prevBodyBg = document.body.style.backgroundColor;
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+
+    meta?.setAttribute('content', '#111111');
+    document.body.style.backgroundColor = '#111111';
+    document.documentElement.style.backgroundColor = '#111111';
+
+    return () => {
+      meta?.setAttribute('content', prevThemeColor);
+      document.body.style.backgroundColor = prevBodyBg;
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+    };
+  }, []);
 
   const navigateWithTransition = (target) => {
     if (loading || exiting) return;

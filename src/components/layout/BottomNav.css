@@ -2,10 +2,10 @@
 
 .bottom-nav {
   position: fixed;
-  bottom: calc(var(--safe-bottom) + 12px);
+  bottom: max(10px, calc(var(--safe-bottom) - 6px));
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 28px);
+  width: calc(100% - 24px);
   max-width: 420px;
   z-index: var(--z-sticky);
   background: var(--liquid-glass-strong);
@@ -21,8 +21,8 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: 62px;
-  padding: 0 8px;
+  height: 58px;
+  padding: 0 6px;
 }
 
 .bottom-nav-item {
@@ -74,8 +74,8 @@
 }
 
 .add-btn-circle {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 9999px;
   background: var(--text-primary);
   display: flex;
@@ -84,7 +84,7 @@
   color: var(--text-inverse);
   box-shadow: 0 8px 20px rgba(17, 17, 17, 0.25);
   border: 1.5px solid var(--accent-gold);
-  margin-top: -16px;
+  margin-top: -12px;
 }
 
 @media (min-width: 769px) {

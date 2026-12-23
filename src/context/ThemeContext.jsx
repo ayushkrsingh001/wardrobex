@@ -23,7 +23,7 @@ function applyThemeToDocument(theme) {
   }
   const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if (appleMeta) {
-    appleMeta.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
+    appleMeta.setAttribute('content', 'black-translucent');
   }
 }
 
