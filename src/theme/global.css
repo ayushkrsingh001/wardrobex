@@ -18,6 +18,8 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -29,6 +31,7 @@ body {
   background-color: var(--bg-primary);
   overflow-x: hidden;
   overscroll-behavior-y: none;
+  touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
   position: relative;
   transition: background-color var(--transition-slow), color var(--transition-slow);
