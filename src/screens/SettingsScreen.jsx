@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Bell, Moon, Shield, ShieldCheck, HelpCircle, LogOut, ChevronRight } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ArrowLeft, User, Bell, Moon, Shield, ShieldCheck, HelpCircle, LogOut, ChevronRight, Download } from 'lucide-react';
+import { safeBack } from '../utils/nav';
 import { useAuth } from '../context/AuthContext';
 import { logout } from '../services/auth';
 import { useTheme } from '../context/ThemeContext';
+import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { InstallGuideSheet } from '../components/pwa/InstallUI';
 import './SettingsScreen.css';
 
 const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
@@ -13,8 +16,10 @@ const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, userData } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { isInstalled, isIOS, isInApp, inAppName, guideOpen, install, closeGuide } = useInstallPrompt();
   
   const [notifications, setNotifications] = useState(true);
   const isAdmin =
@@ -29,7 +34,7 @@ export default function SettingsScreen() {
   return (
     <div className="settings-screen page-container">
       <div className="settings-header">
-        <button className="icon-btn" onClick={() => navigate(-1)}>
+        <button className="icon-btn" onClick={() => safeBack(navigate, location, '/profile')}>
           <ArrowLeft size={24} />
         </button>
         <h1>Settings</h1>
@@ -113,6 +118,26 @@ export default function SettingsScreen() {
 
         <section className="settings-section">
           <h2>Support</h2>
+          {!isInstalled && (
+            <div
+              className="settings-item"
+              role="button"
+              tabIndex={0}
+              onClick={install}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  install();
+                }
+              }}
+            >
+              <div className="settings-item-left">
+                <Download size={20} className="settings-icon" />
+                <span>Install App</span>
+              </div>
+              <ChevronRight size={20} className="settings-arrow" />
+            </div>
+          )}
           <div className="settings-item">
             <div className="settings-item-left">
               <HelpCircle size={20} className="settings-icon" />
@@ -129,6 +154,14 @@ export default function SettingsScreen() {
           </button>
         </section>
       </div>
+
+      <InstallGuideSheet
+        open={guideOpen}
+        onClose={closeGuide}
+        isIOS={isIOS}
+        isInApp={isInApp}
+        inAppName={inAppName}
+      />
     </div>
   );
 }

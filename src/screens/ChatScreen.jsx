@@ -10,6 +10,7 @@ import { LUXURY_EASE } from '../utils/motion';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useAuth } from '../context/AuthContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { subscribeToChatMessages, sendMessage, getUserById, markMessagesSeen } from '../services/chat';
 import { getBookingById } from '../services/bookings';
 import { uploadImage } from '../services/cloudinary';
@@ -27,6 +28,7 @@ import './ChatScreen.css';
 export default function ChatScreen() {
   const { chatId } = useParams();
   const { user, userData } = useAuth();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -39,7 +41,7 @@ export default function ChatScreen() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
 
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -80,7 +82,9 @@ export default function ChatScreen() {
   }, [chatId, user]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
   useEffect(() => {
@@ -96,7 +100,7 @@ export default function ChatScreen() {
 
   const handleSend = async (e) => {
     e?.preventDefault();
-    if (!newMessage.trim() || sending) return;
+    if (!isOnline || !newMessage.trim() || sending) return;
     setSending(true);
     try {
       await sendMessage(chatId, user.uid, newMessage);
@@ -109,6 +113,10 @@ export default function ChatScreen() {
   };
 
   const handleImageSend = async (e) => {
+    if (!isOnline) {
+      e.target.value = '';
+      return;
+    }
     const file = e.target.files[0];
     if (!file) return;
     try {
@@ -194,12 +202,22 @@ export default function ChatScreen() {
                     {formatDate(bookingData.startDate)} → {formatDate(bookingData.endDate)} · {pickupPoint}
                   </span>
                 </div>
-                <span className="wx-thread-tag" style={{ textTransform: 'uppercase' }}>{bookingData.status}</span>
+                <div className="wx-chat-banner-actions">
+                  <button
+                    type="button"
+                    className="wx-chat-banner-pass-btn"
+                    onClick={() => setShowPassModal(true)}
+                  >
+                    <QrCode size={13} />
+                    <span>Pass</span>
+                  </button>
+                  <span className="wx-thread-tag" style={{ textTransform: 'uppercase' }}>{bookingData.status}</span>
+                </div>
               </div>
             )}
 
             {/* Messages */}
-            <div className="wx-chat-messages">
+            <div className="wx-chat-messages" ref={messagesContainerRef}>
               {messages.map((msg) => {
                 if (msg.senderType === 'system') {
                   return (
@@ -229,7 +247,6 @@ export default function ChatScreen() {
                   </motion.div>
                 );
               })}
-              <div ref={messagesEndRef} />
             </div>
 
             {isBlocked && (
@@ -249,6 +266,14 @@ export default function ChatScreen() {
               </div>
             )}
 
+            {!isOnline && (
+              <div style={{ padding: '8px 16px', borderTop: '1px solid var(--border-light)' }}>
+                <div className="wx-offline-inline-note" role="status">
+                  You&apos;re offline. Sending messages &amp; images is paused.
+                </div>
+              </div>
+            )}
+
             {/* Composer */}
             <form className="wx-chat-composer" onSubmit={handleSend}>
               <button
@@ -257,20 +282,26 @@ export default function ChatScreen() {
                 style={{ width: 40, height: 40, border: 'none' }}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Attach image"
-                disabled={isBlocked}
+                disabled={isBlocked || !isOnline}
               >
                 <ImageIcon size={18} />
               </button>
-              <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageSend} hidden disabled={isBlocked} />
+              <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageSend} hidden disabled={isBlocked || !isOnline} />
               <input
                 type="text"
-                placeholder={isBlocked ? 'Messaging disabled for blocked user' : `Message ${otherUser?.name ? otherUser.name.split(' ')[0] : 'member'} about campus handover...`}
+                placeholder={
+                  isBlocked
+                    ? 'Messaging disabled for blocked user'
+                    : !isOnline
+                    ? 'Offline — reconnect to message'
+                    : `Message ${otherUser?.name ? otherUser.name.split(' ')[0] : 'member'} about campus handover...`
+                }
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 className="wx-chat-input"
-                disabled={isBlocked}
+                disabled={isBlocked || !isOnline}
               />
-              <button type="submit" className="wx-chat-send" disabled={isBlocked || !newMessage.trim() || sending}>
+              <button type="submit" className="wx-chat-send" disabled={isBlocked || !isOnline || !newMessage.trim() || sending}>
                 <span>Send</span>
                 <Send size={14} />
               </button>

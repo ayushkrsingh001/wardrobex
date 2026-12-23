@@ -3,11 +3,13 @@
  * 3-step editorial listing wizard adapted from Stitch CreateListingWizard.html.
  */
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, X, Check, ArrowRight, ChevronLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { SILK_SPRING, tabPanelVariants } from '../utils/motion';
+import { safeBack } from '../utils/nav';
 import { useAuth } from '../context/AuthContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { createListing, updateListing, getListingById } from '../services/listings';
 import { uploadMultipleImages } from '../services/cloudinary';
 import { CATEGORIES, GENDERS, SIZES, COLORS, CONDITIONS, OCCASIONS, MATERIALS } from '../utils/constants';
@@ -17,7 +19,9 @@ import './AddListingScreen.css';
 
 export default function AddListingScreen({ editMode = false }) {
   const { user, userData } = useAuth();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -70,6 +74,11 @@ export default function AddListingScreen({ editMode = false }) {
   const updateForm = (key, value) => setForm({ ...form, [key]: value });
 
   const handleImageSelect = (e) => {
+    if (!isOnline) {
+      setSubmitError('You are offline. Reconnect before uploading images.');
+      e.target.value = '';
+      return;
+    }
     const files = Array.from(e.target.files);
     if (files.length + previewImages.length > 6) {
       alert('Maximum 6 images allowed');
@@ -88,6 +97,10 @@ export default function AddListingScreen({ editMode = false }) {
   const handleSubmit = async (e) => {
     e?.preventDefault();
     setSubmitError('');
+    if (!isOnline) {
+      setSubmitError('You are offline. Reconnect to publish or update your listing.');
+      return;
+    }
     if (!form.title || !form.pricePerDay || imageFiles.length === 0) {
       setSubmitError('Please fill in required fields (Title, Price) and add at least one image.');
       return;
@@ -153,7 +166,6 @@ export default function AddListingScreen({ editMode = false }) {
           secondaryAction={() => navigate('/explore')}
           secondaryLabel="Browse Outfits"
         />
-        <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
       </main>
     );
   }
@@ -167,7 +179,7 @@ export default function AddListingScreen({ editMode = false }) {
   return (
     <main className="wx-wizard">
       <div className="wx-wizard-top">
-        <button type="button" className="wx-pdp-back" onClick={() => (step > 1 ? setStep(step - 1) : navigate(-1))}>
+        <button type="button" className="wx-pdp-back" onClick={() => (step > 1 ? setStep(step - 1) : safeBack(navigate, location, '/home'))}>
           <ChevronLeft size={18} />
           <span>{step > 1 ? 'Back' : 'Back to Dashboard'}</span>
         </button>
@@ -236,10 +248,10 @@ export default function AddListingScreen({ editMode = false }) {
                   </div>
                 ))}
                 {previewImages.length < 6 && (
-                  <label className="wx-photo-dropzone">
+                  <label className="wx-photo-dropzone" style={!isOnline ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
                     <Camera size={22} color="#856834" />
-                    <span>Add Photo</span>
-                    <input type="file" accept="image/*" multiple onChange={handleImageSelect} hidden />
+                    <span>{isOnline ? 'Add Photo' : 'Offline'}</span>
+                    <input type="file" accept="image/*" multiple onChange={handleImageSelect} disabled={!isOnline} hidden />
                   </label>
                 )}
               </div>
@@ -476,13 +488,19 @@ export default function AddListingScreen({ editMode = false }) {
               />
             )}
 
+            {!isOnline && (
+              <div className="wx-offline-inline-note" role="status">
+                You&apos;re offline. Image upload and listing publish are paused until you reconnect.
+              </div>
+            )}
+
             {submitError && (
               <div className="wx-login-error" role="alert">{submitError}</div>
             )}
 
             <div className="wx-wiz-footer">
               <button type="button" className="wx-wiz-btn-ghost" onClick={() => setStep(2)}>← Back</button>
-              <button type="submit" className="wx-wiz-btn-primary" disabled={loading || (!editMode && !acceptedTerms)}>
+              <button type="submit" className="wx-wiz-btn-primary" disabled={!isOnline || loading || (!editMode && !acceptedTerms)}>
                 {loading ? (
                   <>
                     <Loader2 size={16} className="wx-login-spinner" />
@@ -500,8 +518,6 @@ export default function AddListingScreen({ editMode = false }) {
         )}
         </AnimatePresence>
       </form>
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

@@ -1,0 +1,109 @@
+/* PWA Status UI: Offline Banner & Update Toast */
+
+.wx-offline-banner {
+  position: fixed;
+  top: calc(var(--navbar-h, 68px) + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: var(--z-overlay, 400);
+  width: min(calc(100% - 24px), 560px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #2b2620;
+  color: #faf7f2;
+  border: 1px solid rgba(201, 169, 110, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .wx-offline-banner {
+    top: calc(var(--navbar-h, 62px) + env(safe-area-inset-top, 0px) + 4px);
+    font-size: 12px;
+  }
+}
+
+.wx-update-toast {
+  position: fixed;
+  bottom: calc(var(--bottom-nav-height, 68px) + env(safe-area-inset-bottom, 0px) + 20px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: var(--z-toast, 1400);
+  width: min(calc(100% - 24px), 400px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(201, 169, 110, 0.35);
+}
+
+.wx-update-toast-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.wx-update-toast-icon {
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.wx-update-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wx-update-btn-later,
+.wx-update-btn-primary {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  touch-action: manipulation;
+}
+
+.wx-update-btn-later {
+  background: transparent;
+  color: inherit;
+  opacity: 0.78;
+}
+
+.wx-update-btn-primary {
+  background: var(--accent-gold);
+  color: #111111;
+}
+
+.wx-offline-inline-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(133, 104, 52, 0.12);
+  border: 1px solid rgba(133, 104, 52, 0.32);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.4;
+}

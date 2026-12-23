@@ -13,13 +13,26 @@ import { getUserWishlist } from '../services/wishlist';
 import { CATEGORIES } from '../utils/constants';
 import { formatDate, formatPrice } from '../utils/formatters';
 import { LUXURY_EASE, SILK_SPRING, staggerContainer, VIEWPORT_ONCE } from '../utils/motion';
+import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { HomeInstallCard, InstallGuideSheet } from '../components/pwa/InstallUI';
 import ListingCard from '../components/listing/ListingCard';
-import heroSpotlight from '../assets/pu/pu-splash-hero.png';
+import heroSpotlight from '../assets/pu/pu-splash-hero.webp';
 import './HomeScreen.css';
 
 export default function HomeScreen() {
   const { user, userData } = useAuth();
   const navigate = useNavigate();
+  const {
+    isInstalled,
+    dismissed,
+    isIOS,
+    isInApp,
+    inAppName,
+    guideOpen,
+    install,
+    closeGuide,
+    dismissBanner,
+  } = useInstallPrompt();
   const [searchQuery, setSearchQuery] = useState('');
   const [allListings, setAllListings] = useState([]);
   const [activeCategory, setActiveCategory] = useState('all');
@@ -344,7 +357,19 @@ export default function HomeScreen() {
         </aside>
       </motion.section>
 
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
+      <HomeInstallCard
+        visible={!isInstalled && !dismissed && !loading}
+        onInstall={install}
+        onDismiss={dismissBanner}
+      />
+
+      <InstallGuideSheet
+        open={guideOpen}
+        onClose={closeGuide}
+        isIOS={isIOS}
+        isInApp={isInApp}
+        inAppName={inAppName}
+      />
     </main>
   );
 }

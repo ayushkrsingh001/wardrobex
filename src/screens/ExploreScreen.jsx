@@ -308,8 +308,6 @@ export default function ExploreScreen() {
           )}
         </div>
       </div>
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

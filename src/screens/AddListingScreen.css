@@ -3,7 +3,7 @@
 .wx-wizard {
   max-width: 920px;
   margin: 0 auto;
-  padding: calc(68px + 28px) 24px 64px;
+  padding: calc(var(--navbar-total-h) + 28px) 24px 64px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -11,7 +11,7 @@
 
 @media (max-width: 768px) {
   .wx-wizard {
-    padding: calc(62px + 20px) 16px 48px;
+    padding: calc(var(--navbar-total-h) + 20px) 16px 36px;
   }
 }
 

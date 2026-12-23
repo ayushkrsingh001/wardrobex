@@ -2,7 +2,7 @@
 
 .bottom-nav {
   position: fixed;
-  bottom: calc(env(safe-area-inset-bottom, 12px) + 14px);
+  bottom: calc(var(--safe-bottom) + 12px);
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 28px);
@@ -36,17 +36,24 @@
   border: none;
   cursor: pointer;
   color: var(--text-muted);
-  transition: color 150ms ease-out;
+  transition: color 150ms ease-out, transform 120ms ease-out;
   position: relative;
   min-width: 56px;
+  min-height: 44px;
+}
+
+.bottom-nav-item:active:not(.add-btn) {
+  transform: scale(0.94);
 }
 
 .bottom-nav-item.active {
   color: var(--text-primary);
 }
 
-.bottom-nav-item:hover:not(.add-btn) {
-  color: var(--text-primary);
+@media (hover: hover) {
+  .bottom-nav-item:hover:not(.add-btn) {
+    color: var(--text-primary);
+  }
 }
 
 .bottom-nav-label {

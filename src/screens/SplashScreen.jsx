@@ -8,7 +8,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import splashBg from '../assets/pu/pu-splash-hero.png';
+import splashBg from '../assets/pu/pu-splash-hero.webp';
 import './SplashScreen.css';
 
 export default function SplashScreen({ onEnter }) {

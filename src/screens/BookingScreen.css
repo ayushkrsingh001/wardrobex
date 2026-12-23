@@ -2,14 +2,16 @@
 
 .wx-checkout {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-primary);
   color: var(--text-primary);
-  padding-bottom: 64px;
+  padding-bottom: calc(64px + var(--safe-bottom));
 }
 
 .wx-checkout-header {
   background: var(--bg-primary);
   border-bottom: 1px solid var(--border-light);
+  padding-top: var(--safe-top);
 }
 
 .wx-checkout-header-inner {

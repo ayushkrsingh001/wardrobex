@@ -4,7 +4,8 @@
  * States: not_submitted | pending | approved (verified) | rejected
  */
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { safeBack } from '../utils/nav';
 import {
   ChevronLeft, ShieldCheck, Upload, CheckCircle2, Clock,
   AlertCircle, Lock, Loader2, ArrowRight, Camera
@@ -12,6 +13,7 @@ import {
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useAuth } from '../context/AuthContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { uploadImage } from '../services/cloudinary';
 import { PU_INSTITUTE_GROUPS, PU_HOSTEL_GROUPS } from '../utils/trust';
 import { TrustBadge } from '../components/common/TrustComponents';
@@ -19,7 +21,9 @@ import './AddListingScreen.css';
 
 export default function StudentVerificationScreen() {
   const { user, userData, refreshUserData } = useAuth();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [existingReq, setExistingReq] = useState(null);
   const [loadingReq, setLoadingReq] = useState(true);
@@ -67,6 +71,11 @@ export default function StudentVerificationScreen() {
   }, [userData]);
 
   const handleFilePick = (type, e) => {
+    if (!isOnline) {
+      setError('You are offline. Reconnect before uploading verification photos.');
+      e.target.value = '';
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
     const preview = URL.createObjectURL(file);
@@ -83,6 +92,10 @@ export default function StudentVerificationScreen() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!isOnline) {
+      setError('You are offline. Reconnect to submit your ID verification.');
+      return;
+    }
 
     if (!enrollmentNo.trim() || !institute || !phone.trim()) {
       setError('Please enter your Enrollment Number, Institute, and Phone Number.');
@@ -143,7 +156,7 @@ export default function StudentVerificationScreen() {
   return (
     <main className="wx-wizard">
       <div className="wx-wizard-top">
-        <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+        <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, '/profile')}>
           <ChevronLeft size={18} />
           <span>Back</span>
         </button>
@@ -305,31 +318,31 @@ export default function StudentVerificationScreen() {
           <div className="wx-wiz-grid-2">
             <div className="wx-wiz-field">
               <label>Parul University ID Card (Front) *</label>
-              <label className="wx-photo-dropzone" style={{ aspectRatio: '16 / 10', overflow: 'hidden', padding: idCardPreview ? 0 : 12 }}>
+              <label className="wx-photo-dropzone" style={{ aspectRatio: '16 / 10', overflow: 'hidden', padding: idCardPreview ? 0 : 12, opacity: isOnline ? 1 : 0.5, pointerEvents: isOnline ? 'auto' : 'none' }}>
                 {idCardPreview ? (
                   <img src={idCardPreview} alt="ID Card preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   <>
                     <Upload size={22} color="#856834" />
-                    <span>Upload ID Card Photo</span>
+                    <span>{isOnline ? 'Upload ID Card Photo' : 'Offline'}</span>
                   </>
                 )}
-                <input type="file" accept="image/*" hidden onChange={(e) => handleFilePick('idCard', e)} />
+                <input type="file" accept="image/*" hidden disabled={!isOnline} onChange={(e) => handleFilePick('idCard', e)} />
               </label>
             </div>
 
             <div className="wx-wiz-field">
               <label>Selfie Holding Your ID Card *</label>
-              <label className="wx-photo-dropzone" style={{ aspectRatio: '16 / 10', overflow: 'hidden', padding: selfiePreview ? 0 : 12 }}>
+              <label className="wx-photo-dropzone" style={{ aspectRatio: '16 / 10', overflow: 'hidden', padding: selfiePreview ? 0 : 12, opacity: isOnline ? 1 : 0.5, pointerEvents: isOnline ? 'auto' : 'none' }}>
                 {selfiePreview ? (
                   <img src={selfiePreview} alt="Selfie preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   <>
                     <Camera size={22} color="#856834" />
-                    <span>Upload Selfie with ID</span>
+                    <span>{isOnline ? 'Upload Selfie with ID' : 'Offline'}</span>
                   </>
                 )}
-                <input type="file" accept="image/*" hidden onChange={(e) => handleFilePick('selfie', e)} />
+                <input type="file" accept="image/*" hidden disabled={!isOnline} onChange={(e) => handleFilePick('selfie', e)} />
               </label>
             </div>
           </div>
@@ -341,13 +354,19 @@ export default function StudentVerificationScreen() {
             </span>
           </div>
 
+          {!isOnline && (
+            <div className="wx-offline-inline-note" role="status">
+              You&apos;re offline. ID uploads and submission are paused until you reconnect.
+            </div>
+          )}
+
           {error && <div className="wx-login-error" role="alert">{error}</div>}
 
           <div className="wx-wiz-footer">
             <button type="button" className="wx-wiz-btn-ghost" onClick={() => navigate('/explore')}>
               Browse First
             </button>
-            <button type="submit" className="wx-wiz-btn-primary" disabled={submitting}>
+            <button type="submit" className="wx-wiz-btn-primary" disabled={!isOnline || submitting}>
               {submitting ? (
                 <>
                   <Loader2 size={16} className="wx-login-spinner" />
@@ -363,8 +382,6 @@ export default function StudentVerificationScreen() {
           </div>
         </form>
       )}
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

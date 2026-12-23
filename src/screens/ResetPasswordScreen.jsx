@@ -11,7 +11,7 @@ import { db } from '../services/firebase';
 import { updatePasswordWithOTP } from '../services/auth';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
-import heroImg from '../assets/pu/pu-forgot-hero.png';
+import heroImg from '../assets/pu/pu-forgot-hero.webp';
 import './LoginScreen.css';
 
 export default function ResetPasswordScreen() {

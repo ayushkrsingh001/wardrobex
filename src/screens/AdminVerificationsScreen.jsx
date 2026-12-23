@@ -1147,7 +1147,7 @@ export default function AdminVerificationsScreen({ initialSection = 'verificatio
                             <button
                               type="button"
                               className="wx-admin-btn wx-admin-icon-btn"
-                              onClick={() => window.open(`/listing/${l.id}`, '_blank')}
+                              onClick={() => navigate(`/listing/${l.id}`)}
                               aria-label="Open listing"
                             >
                               <ExternalLink size={14} />

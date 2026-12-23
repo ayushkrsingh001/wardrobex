@@ -7,10 +7,21 @@
  * - TwoWayReviewModal (Multi-metric post-completion reviews)
  * - VerificationGateCard (Clear gate for unverified users on booking/listing)
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { modalBackdrop, modalPanel } from '../../utils/motion';
+
+function useBodyScrollLock(locked) {
+  useEffect(() => {
+    if (!locked || typeof document === 'undefined') return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [locked]);
+}
 import {
   Shield, ShieldCheck, Award, AlertTriangle, X, Flag, Ban,
   QrCode, Camera, CheckCircle2, MapPin, Calendar, Star, Lock, Loader2, HelpCircle
@@ -154,6 +165,7 @@ export function ReportUserModal({
   const [blockLoading, setBlockLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
+  useBodyScrollLock(Boolean(open));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -309,6 +321,7 @@ export function HandoverFlowModal({ booking, role, onClose, onUpdated }) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  useBodyScrollLock(Boolean(booking));
 
   if (!booking) return null;
 
@@ -648,6 +661,7 @@ export function TwoWayReviewModal({ booking, role, userId, userName, onClose, on
     depositSpeed: 5,
     communication: 5,
   });
+  useBodyScrollLock(Boolean(booking));
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');

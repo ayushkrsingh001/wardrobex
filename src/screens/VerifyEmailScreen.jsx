@@ -13,7 +13,7 @@ import { sendOTPEmail } from '../services/email';
 import { addWelcomeNotification } from '../services/notifications';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
-import heroImg from '../assets/pu/pu-verify-hero.png';
+import heroImg from '../assets/pu/pu-verify-hero.webp';
 import './LoginScreen.css';
 
 const OTP_LENGTH = 6;

@@ -5,18 +5,21 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, Download } from 'lucide-react';
 import { getDoc, doc, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { login, loginWithGoogle } from '../services/auth';
 import { sendOTPEmail } from '../services/email';
+import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { InstallGuideSheet } from '../components/pwa/InstallUI';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
-import heroImg from '../assets/pu/pu-signin-hero.png';
+import heroImg from '../assets/pu/pu-signin-hero.webp';
 import './LoginScreen.css';
 
 export default function LoginScreen() {
   const navigate = useNavigate();
+  const { isInstalled, isIOS, isInApp, inAppName, guideOpen, install, closeGuide } = useInstallPrompt();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -95,8 +98,15 @@ export default function LoginScreen() {
     try {
       await loginWithGoogle();
       navigate('/home', { replace: true });
-    } catch {
-      setError('Google sign-in failed. Please try again.');
+    } catch (err) {
+      const code = err?.code || '';
+      if (code === 'auth/popup-blocked') {
+        setError('Sign-in popup was blocked by your browser. Please allow popups or sign in with your email and password above.');
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setError('Google sign-in was closed before finishing. Try again or use email & password sign-in above.');
+      } else {
+        setError('Google sign-in failed. Please try again or use your email and password.');
+      }
     } finally {
       setGoogleLoading(false);
     }
@@ -269,6 +279,12 @@ export default function LoginScreen() {
               <Lock size={12} color="#856834" strokeWidth={1.75} aria-hidden="true" />
               <span>Verified peer-to-peer rentals · Built for PU students</span>
             </div>
+            {!isInstalled && (
+              <button type="button" className="wx-login-install-link" onClick={install}>
+                <Download size={13} strokeWidth={1.8} aria-hidden="true" />
+                <span>Install WardrobeX app</span>
+              </button>
+            )}
           </footer>
         </motion.div>
 
@@ -276,6 +292,14 @@ export default function LoginScreen() {
           Student-built marketplace for Parul University community.
         </div>
       </section>
+
+      <InstallGuideSheet
+        open={guideOpen}
+        onClose={closeGuide}
+        isIOS={isIOS}
+        isInApp={isInApp}
+        inAppName={inAppName}
+      />
     </motion.main>
   );
 }
