@@ -233,8 +233,14 @@
 
 @media (max-width: 768px) {
   .wx-navbar-inner {
-    padding: 0 16px;
+    padding: 0 14px;
     height: var(--navbar-h);
+  }
+
+  .wx-navbar-icon-btn {
+    border-radius: 10px;
+    background: var(--surface-card);
+    border-color: var(--border-light);
   }
 
   .mobile-menu-btn {

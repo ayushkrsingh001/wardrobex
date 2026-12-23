@@ -11,7 +11,38 @@
 
 @media (max-width: 768px) {
   .wx-profile {
-    padding: calc(var(--navbar-total-h) + 20px) 16px 32px;
+    padding: calc(var(--navbar-total-h) + 16px) 16px 28px;
+    gap: 18px;
+  }
+
+  .wx-profile-hero {
+    border-radius: 16px;
+    padding: 18px 16px;
+    gap: 16px;
+  }
+
+  .wx-profile-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wx-profile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wx-profile-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 14px;
+  }
+
+  .wx-bookings-card {
+    border-radius: 16px;
+  }
+
+  .wx-booking-row {
+    padding: 16px;
   }
 }
 

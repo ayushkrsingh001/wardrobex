@@ -122,17 +122,36 @@
   }
 
   .wx-home-hero {
-    min-height: 310px;
+    min-height: 280px;
+    border-radius: 16px;
   }
 
   .wx-home-hero-inner {
     padding: 20px 16px;
-    gap: 16px;
+    gap: 14px;
   }
 
   .wx-home-hero-search-btn {
     padding: 9px 14px;
     font-size: 12.5px;
+  }
+
+  .wx-home-hero-cta {
+    width: 100%;
+    justify-content: center;
+    height: 44px;
+    padding: 0 18px;
+  }
+
+  .wx-home {
+    gap: 22px;
+  }
+
+  .wx-rentals-panel,
+  .wx-lend-card {
+    border-radius: 16px;
+    padding: 18px 16px;
+    gap: 14px;
   }
 }
 

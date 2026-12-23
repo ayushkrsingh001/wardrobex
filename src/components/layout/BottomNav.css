@@ -74,17 +74,17 @@
 }
 
 .add-btn-circle {
-  width: 44px;
-  height: 44px;
-  border-radius: 9999px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   background: var(--text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-inverse);
-  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.25);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.22);
   border: 1.5px solid var(--accent-gold);
-  margin-top: -12px;
+  margin-top: 0;
 }
 
 @media (min-width: 769px) {

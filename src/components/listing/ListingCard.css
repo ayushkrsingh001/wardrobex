@@ -289,3 +289,34 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+@media (max-width: 640px) {
+  .listing-card {
+    border-radius: 14px;
+  }
+
+  .listing-card-content {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .listing-card-heart {
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .listing-card-badge,
+  .listing-card-availability {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .listing-card-title {
+    font-size: 14px;
+  }
+}
