@@ -16,16 +16,31 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true;
+    let authSettled = false;
+    let redirectSettled = false;
 
-    completeGoogleRedirectLogin().then((res) => {
-      if (active && res?.userData) {
-        setUserData(res.userData);
+    const finishLoadingIfReady = () => {
+      if (active && authSettled && redirectSettled) {
+        setLoading(false);
       }
-    });
+    };
+
+    completeGoogleRedirectLogin()
+      .then((res) => {
+        if (active && res?.user) {
+          setUser(res.user);
+          if (res.userData) setUserData(res.userData);
+        }
+      })
+      .finally(() => {
+        redirectSettled = true;
+        finishLoadingIfReady();
+      });
 
     const unsubscribe = onUserStatusChanged(async (firebaseUser) => {
-      setUser(firebaseUser);
+      if (!active) return;
       if (firebaseUser) {
+        setUser(firebaseUser);
         try {
           const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
           if (active && userDoc.exists()) {
@@ -34,10 +49,12 @@ export function AuthProvider({ children }) {
         } catch (error) {
           console.error('Error fetching user data:', error);
         }
-      } else if (active) {
+      } else {
+        setUser(null);
         setUserData(null);
       }
-      if (active) setLoading(false);
+      authSettled = true;
+      finishLoadingIfReady();
     });
 
     return () => {
