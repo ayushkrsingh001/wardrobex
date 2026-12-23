@@ -2,15 +2,17 @@
 
 .wx-pdp {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-primary);
   color: var(--text-primary);
-  padding-bottom: 84px;
+  padding-bottom: calc(64px + var(--safe-bottom));
 }
 
 .wx-pdp-header {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  padding-top: var(--safe-top);
   background: var(--surface-glass-strong);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border-light);
@@ -265,7 +267,7 @@
   .wx-pdp-card {
     padding: 34px;
     position: sticky;
-    top: 88px;
+    top: calc(64px + var(--safe-top) + 24px);
   }
 }
 

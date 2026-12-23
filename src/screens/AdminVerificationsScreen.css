@@ -19,6 +19,7 @@
   --adm-shadow: 0 2px 12px rgba(17, 17, 17, 0.04);
 
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--adm-canvas);
   color: var(--adm-obsidian);
   font-family: var(--font-body, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif);
@@ -38,6 +39,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   gap: 20px;
 }
 
@@ -1066,6 +1068,7 @@
 /* Restricted Screen */
 .wx-admin-restricted {
   min-height: 100vh;
+  min-height: 100dvh;
   background: #FAF7F2;
   color: #111111;
   display: flex;

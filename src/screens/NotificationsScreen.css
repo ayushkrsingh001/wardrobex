@@ -1,7 +1,8 @@
 .notifications-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-primary);
-  padding-top: calc(68px + 20px);
+  padding-top: calc(var(--navbar-total-h) + 20px);
 }
 
 .notifications-header {

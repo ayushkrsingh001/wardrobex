@@ -710,8 +710,6 @@ export default function ProfileScreen() {
           onBlockChanged={(next) => setIsBlocked(next)}
         />
       )}
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

@@ -138,8 +138,6 @@ export default function ChatListScreen() {
           <p>Start a conversation with any listing owner to arrange fittings or pickup.</p>
         </div>
       )}
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

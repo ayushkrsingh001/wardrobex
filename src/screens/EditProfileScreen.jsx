@@ -345,8 +345,6 @@ export default function EditProfileScreen() {
           </button>
         </div>
       </form>
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

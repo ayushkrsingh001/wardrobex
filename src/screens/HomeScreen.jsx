@@ -370,8 +370,6 @@ export default function HomeScreen() {
         isInApp={isInApp}
         inAppName={inAppName}
       />
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

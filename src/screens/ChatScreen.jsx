@@ -41,7 +41,7 @@ export default function ChatScreen() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
 
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -82,7 +82,9 @@ export default function ChatScreen() {
   }, [chatId, user]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
   useEffect(() => {
@@ -200,12 +202,22 @@ export default function ChatScreen() {
                     {formatDate(bookingData.startDate)} → {formatDate(bookingData.endDate)} · {pickupPoint}
                   </span>
                 </div>
-                <span className="wx-thread-tag" style={{ textTransform: 'uppercase' }}>{bookingData.status}</span>
+                <div className="wx-chat-banner-actions">
+                  <button
+                    type="button"
+                    className="wx-chat-banner-pass-btn"
+                    onClick={() => setShowPassModal(true)}
+                  >
+                    <QrCode size={13} />
+                    <span>Pass</span>
+                  </button>
+                  <span className="wx-thread-tag" style={{ textTransform: 'uppercase' }}>{bookingData.status}</span>
+                </div>
               </div>
             )}
 
             {/* Messages */}
-            <div className="wx-chat-messages">
+            <div className="wx-chat-messages" ref={messagesContainerRef}>
               {messages.map((msg) => {
                 if (msg.senderType === 'system') {
                   return (
@@ -235,7 +247,6 @@ export default function ChatScreen() {
                   </motion.div>
                 );
               })}
-              <div ref={messagesEndRef} />
             </div>
 
             {isBlocked && (

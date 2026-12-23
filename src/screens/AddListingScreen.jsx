@@ -164,7 +164,6 @@ export default function AddListingScreen({ editMode = false }) {
           secondaryAction={() => navigate('/explore')}
           secondaryLabel="Browse Outfits"
         />
-        <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
       </main>
     );
   }
@@ -517,8 +516,6 @@ export default function AddListingScreen({ editMode = false }) {
         )}
         </AnimatePresence>
       </form>
-
-      <div style={{ height: 'calc(var(--bottom-nav-height) + 16px)' }} />
     </main>
   );
 }

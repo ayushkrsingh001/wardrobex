@@ -1,7 +1,8 @@
 .settings-screen {
-  padding-top: var(--nav-height);
-  padding-bottom: calc(var(--bottom-nav-height) + var(--space-xl));
+  padding-top: var(--navbar-total-h);
+  padding-bottom: var(--space-xl);
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-primary);
 }
 

@@ -49,13 +49,7 @@ function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div style={{
-        height: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--bg-primary)',
-      }}>
+      <div className="wx-full-loader">
         <div className="animate-pulse" style={{
           fontFamily: 'var(--font-display)',
           fontSize: '1.5rem',
@@ -80,11 +74,11 @@ function ProtectedRoute({ children }) {
  */
 function AppLayout({ children }) {
   return (
-    <>
+    <div className="wx-app-layout has-bottom-nav">
       <Navbar />
       {children}
       <BottomNav />
-    </>
+    </div>
   );
 }
 

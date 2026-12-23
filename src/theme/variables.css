@@ -128,21 +128,34 @@
   --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
   
-  /* ---- Z-Index ---- */
+  /* ---- Z-Index (unified scale — modals always above nav) ---- */
   --z-base: 0;
   --z-dropdown: 100;
   --z-sticky: 200;
-  --z-overlay: 300;
-  --z-modal: 400;
-  --z-toast: 500;
-  --z-max: 999;
+  --z-overlay: 400;
+  --z-modal: 1000;
+  --z-sheet: 1200;
+  --z-toast: 1400;
+  --z-max: 1600;
 
-  /* ---- Layout & Safe Area ---- */
+  /* ---- Layout & Safe Area (0px fallbacks!) ---- */
   --max-width: 1200px;
-  --nav-height: 64px;
-  --bottom-nav-height: 80px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: var(--safe-bottom);
+  --navbar-h: 68px;
+  --nav-height: var(--navbar-h);
+  --navbar-total-h: calc(var(--navbar-h) + var(--safe-top));
+  --bottom-nav-height: 76px;
   --sidebar-width: 280px;
-  --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --navbar-h: 62px;
+  }
 }
 
 /* ============================================
