@@ -161,14 +161,23 @@ export default function VerifyEmailScreen() {
 
       await updateDoc(otpDocRef, { verified: true });
       const user = await signUp(state.email, state.password, state.fullName);
-      await addWelcomeNotification(user.uid);
-      await deleteDoc(otpDocRef);
+      await addWelcomeNotification(user.uid).catch((e) => console.warn('Welcome notification skipped:', e));
+      await deleteDoc(otpDocRef).catch((e) => console.warn('OTP cleanup skipped:', e));
 
       setIsSuccess(true);
       setTimeout(() => navigate('/home', { replace: true }), 1000);
     } catch (err) {
       console.error(err);
-      setError('An error occurred during verification.');
+      const code = err?.code || '';
+      if (code === 'auth/email-already-in-use') {
+        setError('An account with this email already exists. Please sign in instead.');
+      } else if (code === 'auth/weak-password') {
+        setError('Password must be at least 6 characters.');
+      } else if (code === 'auth/network-request-failed') {
+        setError('Network error. Please check your connection and try again.');
+      } else {
+        setError(err?.message || 'An error occurred during verification.');
+      }
     } finally {
       setLoading(false);
     }
