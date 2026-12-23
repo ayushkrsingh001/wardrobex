@@ -207,7 +207,7 @@
 .wx-wiz-field select {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px solid var(--border-light);
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -305,4 +305,27 @@
 
 .wx-wiz-btn-ghost:hover {
   color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+  .wx-wizard-card {
+    border-radius: 16px;
+    padding: 18px 16px;
+  }
+
+  .wx-wiz-field input,
+  .wx-wiz-field textarea,
+  .wx-wiz-field select {
+    font-size: 16px;
+  }
+
+  .wx-wiz-footer {
+    flex-wrap: wrap;
+  }
+
+  .wx-wiz-btn-primary {
+    flex: 1;
+    min-width: 160px;
+    padding: 0 18px;
+  }
 }
