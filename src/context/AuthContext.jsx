@@ -3,7 +3,7 @@
  * Provides current user state and Firestore user data throughout the app.
  */
 import { createContext, useContext, useState, useEffect } from 'react';
-import { onUserStatusChanged } from '../services/auth';
+import { onUserStatusChanged, completeGoogleRedirectLogin } from '../services/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 
@@ -15,24 +15,35 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
+    completeGoogleRedirectLogin().then((res) => {
+      if (active && res?.userData) {
+        setUserData(res.userData);
+      }
+    });
+
     const unsubscribe = onUserStatusChanged(async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
         try {
           const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
-          if (userDoc.exists()) {
+          if (active && userDoc.exists()) {
             setUserData({ uid: userDoc.id, ...userDoc.data() });
           }
         } catch (error) {
           console.error('Error fetching user data:', error);
         }
-      } else {
+      } else if (active) {
         setUserData(null);
       }
-      setLoading(false);
+      if (active) setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
   /** Refresh user data from Firestore */

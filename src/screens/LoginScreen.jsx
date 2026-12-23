@@ -96,8 +96,10 @@ export default function LoginScreen() {
     setGoogleLoading(true);
     setError('');
     try {
-      await loginWithGoogle();
-      navigate('/home', { replace: true });
+      const signedInUser = await loginWithGoogle();
+      if (signedInUser) {
+        navigate('/home', { replace: true });
+      }
     } catch (err) {
       const code = err?.code || '';
       if (code === 'auth/popup-blocked') {

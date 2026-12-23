@@ -107,7 +107,10 @@ function LoginGate({ hasEntered, onEnter }) {
   const { user, loading } = useAuth();
 
   if (loading) return null;
-  if (!user && !hasEntered) {
+  if (user) {
+    return <Navigate to="/home" replace />;
+  }
+  if (!hasEntered) {
     return (
       <Suspense fallback={<RouteFallback fullScreen />}>
         <SplashScreen onEnter={onEnter} />
