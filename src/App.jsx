@@ -103,10 +103,24 @@ function AppLayout({ children }) {
   );
 }
 
+function SplashGate({ onEnter }) {
+  const { user, loading } = useAuth();
+
+  if (loading) return <RouteFallback fullScreen />;
+  if (user) {
+    return <Navigate to="/home" replace />;
+  }
+  return (
+    <Suspense fallback={<RouteFallback fullScreen />}>
+      <SplashScreen onEnter={onEnter} />
+    </Suspense>
+  );
+}
+
 function LoginGate({ hasEntered, onEnter }) {
   const { user, loading } = useAuth();
 
-  if (loading) return null;
+  if (loading) return <RouteFallback fullScreen />;
   if (user) {
     return <Navigate to="/home" replace />;
   }
@@ -147,7 +161,7 @@ function AnimatedRoutes({ hasEnteredAtelier, onEnterAtelier }) {
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
         {/* Public Routes (Splash handles its own cinematic exit) */}
-        <Route path="/" element={<Suspense fallback={<RouteFallback fullScreen />}><SplashScreen onEnter={onEnterAtelier} /></Suspense>} />
+        <Route path="/" element={<SplashGate onEnter={onEnterAtelier} />} />
         <Route path="/onboarding" element={<Suspense fallback={<RouteFallback fullScreen />}><PageTransition><OnboardingScreen /></PageTransition></Suspense>} />
         <Route
           path="/login"
@@ -254,7 +268,22 @@ function AnimatedRoutes({ hasEnteredAtelier, onEnterAtelier }) {
 }
 
 function App() {
-  const [hasEnteredAtelier, setHasEnteredAtelier] = useState(false);
+  const [hasEnteredAtelier, setHasEnteredAtelier] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('wx-entered-atelier') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleEnterAtelier = () => {
+    try {
+      window.sessionStorage.setItem('wx-entered-atelier', '1');
+    } catch {
+      // ignore storage errors
+    }
+    setHasEnteredAtelier(true);
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -264,7 +293,7 @@ function App() {
             <OfflineBanner />
             <AnimatedRoutes
               hasEnteredAtelier={hasEnteredAtelier}
-              onEnterAtelier={() => setHasEnteredAtelier(true)}
+              onEnterAtelier={handleEnterAtelier}
             />
             <UpdateToast />
           </Router>
