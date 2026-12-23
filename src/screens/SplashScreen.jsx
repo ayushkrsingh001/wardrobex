@@ -20,17 +20,10 @@ export default function SplashScreen({ onEnter }) {
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     const prevThemeColor = meta?.getAttribute('content') || '#FAFAFA';
-    const prevBodyBg = document.body.style.backgroundColor;
-    const prevHtmlBg = document.documentElement.style.backgroundColor;
-
     meta?.setAttribute('content', '#111111');
-    document.body.style.backgroundColor = '#111111';
-    document.documentElement.style.backgroundColor = '#111111';
 
     return () => {
       meta?.setAttribute('content', prevThemeColor);
-      document.body.style.backgroundColor = prevBodyBg;
-      document.documentElement.style.backgroundColor = prevHtmlBg;
     };
   }, []);
 
@@ -41,7 +34,7 @@ export default function SplashScreen({ onEnter }) {
     setTimeout(() => {
       if (onEnter) onEnter();
       navigate(dest, { replace: true });
-    }, 620);
+    }, 360);
   };
 
   return (
@@ -50,8 +43,8 @@ export default function SplashScreen({ onEnter }) {
         src={splashBg}
         alt="Parul University illuminated night festival stage with warm spotlights and live performance"
         className="wx-splash-bg"
-        animate={exiting ? { scale: 1.04, opacity: 0 } : { scale: 1, opacity: 0.78 }}
-        transition={{ duration: 0.65, ease: [0.4, 0, 0.2, 1] }}
+        animate={exiting ? { scale: 1.03, opacity: 0.2 } : { scale: 1, opacity: 0.78 }}
+        transition={{ duration: 0.36, ease: [0.4, 0, 0.2, 1] }}
       />
       <div className="wx-splash-scrim-radial" aria-hidden="true" />
       <div className="wx-splash-scrim-vertical" aria-hidden="true" />

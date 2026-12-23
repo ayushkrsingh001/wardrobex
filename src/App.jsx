@@ -13,13 +13,15 @@ import BottomNav from './components/layout/BottomNav';
 import OfflineBanner from './components/pwa/OfflineBanner';
 import UpdateToast from './components/pwa/UpdateToast';
 
-// Lazy-loaded route screens for fast startup & smaller initial shell
-const SplashScreen = lazy(() => import('./screens/SplashScreen'));
+// Eager entry screens for instant cold start & zero Suspense black-screen stall
+import SplashScreen from './screens/SplashScreen';
+import LoginScreen from './screens/LoginScreen';
+import HomeScreen from './screens/HomeScreen';
+
+// Lazy-loaded secondary route screens
 const OnboardingScreen = lazy(() => import('./screens/OnboardingScreen'));
-const LoginScreen = lazy(() => import('./screens/LoginScreen'));
 const SignupScreen = lazy(() => import('./screens/SignupScreen'));
 const VerifyEmailScreen = lazy(() => import('./screens/VerifyEmailScreen'));
-const HomeScreen = lazy(() => import('./screens/HomeScreen'));
 const ExploreScreen = lazy(() => import('./screens/ExploreScreen'));
 const AddListingScreen = lazy(() => import('./screens/AddListingScreen'));
 const ProductDetailScreen = lazy(() => import('./screens/ProductDetailScreen'));
@@ -110,11 +112,7 @@ function SplashGate({ onEnter }) {
   if (user) {
     return <Navigate to="/home" replace />;
   }
-  return (
-    <Suspense fallback={<RouteFallback fullScreen />}>
-      <SplashScreen onEnter={onEnter} />
-    </Suspense>
-  );
+  return <SplashScreen onEnter={onEnter} />;
 }
 
 function LoginGate({ hasEntered, onEnter }) {
@@ -125,17 +123,9 @@ function LoginGate({ hasEntered, onEnter }) {
     return <Navigate to="/home" replace />;
   }
   if (!hasEntered) {
-    return (
-      <Suspense fallback={<RouteFallback fullScreen />}>
-        <SplashScreen onEnter={onEnter} />
-      </Suspense>
-    );
+    return <SplashScreen onEnter={onEnter} />;
   }
-  return (
-    <Suspense fallback={<RouteFallback fullScreen />}>
-      <LoginScreen />
-    </Suspense>
-  );
+  return <LoginScreen />;
 }
 
 function AnimatedRoutes({ hasEnteredAtelier, onEnterAtelier }) {
