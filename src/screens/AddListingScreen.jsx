@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, X, Check, ArrowRight, ChevronLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { SILK_SPRING, tabPanelVariants } from '../utils/motion';
 import { useAuth } from '../context/AuthContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { createListing, updateListing, getListingById } from '../services/listings';
 import { uploadMultipleImages } from '../services/cloudinary';
 import { CATEGORIES, GENDERS, SIZES, COLORS, CONDITIONS, OCCASIONS, MATERIALS } from '../utils/constants';
@@ -17,6 +18,7 @@ import './AddListingScreen.css';
 
 export default function AddListingScreen({ editMode = false }) {
   const { user, userData } = useAuth();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
   const { id } = useParams();
   const [step, setStep] = useState(1);
@@ -70,6 +72,11 @@ export default function AddListingScreen({ editMode = false }) {
   const updateForm = (key, value) => setForm({ ...form, [key]: value });
 
   const handleImageSelect = (e) => {
+    if (!isOnline) {
+      setSubmitError('You are offline. Reconnect before uploading images.');
+      e.target.value = '';
+      return;
+    }
     const files = Array.from(e.target.files);
     if (files.length + previewImages.length > 6) {
       alert('Maximum 6 images allowed');
@@ -88,6 +95,10 @@ export default function AddListingScreen({ editMode = false }) {
   const handleSubmit = async (e) => {
     e?.preventDefault();
     setSubmitError('');
+    if (!isOnline) {
+      setSubmitError('You are offline. Reconnect to publish or update your listing.');
+      return;
+    }
     if (!form.title || !form.pricePerDay || imageFiles.length === 0) {
       setSubmitError('Please fill in required fields (Title, Price) and add at least one image.');
       return;
@@ -236,10 +247,10 @@ export default function AddListingScreen({ editMode = false }) {
                   </div>
                 ))}
                 {previewImages.length < 6 && (
-                  <label className="wx-photo-dropzone">
+                  <label className="wx-photo-dropzone" style={!isOnline ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
                     <Camera size={22} color="#856834" />
-                    <span>Add Photo</span>
-                    <input type="file" accept="image/*" multiple onChange={handleImageSelect} hidden />
+                    <span>{isOnline ? 'Add Photo' : 'Offline'}</span>
+                    <input type="file" accept="image/*" multiple onChange={handleImageSelect} disabled={!isOnline} hidden />
                   </label>
                 )}
               </div>
@@ -476,13 +487,19 @@ export default function AddListingScreen({ editMode = false }) {
               />
             )}
 
+            {!isOnline && (
+              <div className="wx-offline-inline-note" role="status">
+                You&apos;re offline. Image upload and listing publish are paused until you reconnect.
+              </div>
+            )}
+
             {submitError && (
               <div className="wx-login-error" role="alert">{submitError}</div>
             )}
 
             <div className="wx-wiz-footer">
               <button type="button" className="wx-wiz-btn-ghost" onClick={() => setStep(2)}>← Back</button>
-              <button type="submit" className="wx-wiz-btn-primary" disabled={loading || (!editMode && !acceptedTerms)}>
+              <button type="submit" className="wx-wiz-btn-primary" disabled={!isOnline || loading || (!editMode && !acceptedTerms)}>
                 {loading ? (
                   <>
                     <Loader2 size={16} className="wx-login-spinner" />

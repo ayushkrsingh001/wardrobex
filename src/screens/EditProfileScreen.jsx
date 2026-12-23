@@ -11,12 +11,14 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 import { auth, db } from '../services/firebase';
 import { useAuth } from '../context/AuthContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { uploadImage } from '../services/cloudinary';
 import { PU_HANDOVER_SPOTS, PU_HOSTEL_GROUPS, PU_INSTITUTE_GROUPS } from '../utils/trust';
 import './AddListingScreen.css';
 
 export default function EditProfileScreen() {
   const { user, userData, refreshUserData } = useAuth();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -60,6 +62,11 @@ export default function EditProfileScreen() {
   };
 
   const handlePhotoChange = (e) => {
+    if (!isOnline) {
+      setError('You are offline. Reconnect to change your profile photo.');
+      e.target.value = '';
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
     setPhotoFile(file);
@@ -70,6 +77,10 @@ export default function EditProfileScreen() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) return;
+    if (!isOnline) {
+      setError('You are offline. Reconnect before saving profile changes.');
+      return;
+    }
     if (!form.name.trim()) {
       setError('Please enter your full name.');
       return;
@@ -149,10 +160,23 @@ export default function EditProfileScreen() {
             )}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <label className="wx-wiz-btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', border: '1px solid var(--border-light)', borderRadius: 9999, background: 'var(--bg-primary)' }}>
+            <label
+              className="wx-wiz-btn-ghost"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '8px 16px',
+                border: '1px solid var(--border-light)',
+                borderRadius: 9999,
+                background: 'var(--bg-primary)',
+                opacity: isOnline ? 1 : 0.5,
+                pointerEvents: isOnline ? 'auto' : 'none',
+              }}
+            >
               <Camera size={15} color="var(--accent-gold-dark)" />
-              <span>Change Photo</span>
-              <input type="file" accept="image/*" hidden onChange={handlePhotoChange} />
+              <span>{isOnline ? 'Change Photo' : 'Offline'}</span>
+              <input type="file" accept="image/*" hidden disabled={!isOnline} onChange={handlePhotoChange} />
             </label>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Clear portrait recommended for trust</span>
           </div>
@@ -288,6 +312,12 @@ export default function EditProfileScreen() {
           </div>
         </div>
 
+        {!isOnline && (
+          <div className="wx-offline-inline-note" role="status">
+            You&apos;re offline. Profile edits and photo uploads are paused until you reconnect.
+          </div>
+        )}
+
         {error && <div className="wx-login-error" role="alert">{error}</div>}
         {saved && (
           <div className="wx-trust-success">
@@ -300,7 +330,7 @@ export default function EditProfileScreen() {
           <button type="button" className="wx-wiz-btn-ghost" onClick={() => navigate('/profile')}>
             Cancel
           </button>
-          <button type="submit" className="wx-wiz-btn-primary" disabled={saving}>
+          <button type="submit" className="wx-wiz-btn-primary" disabled={!isOnline || saving}>
             {saving ? (
               <>
                 <Loader2 size={16} className="wx-login-spinner" />

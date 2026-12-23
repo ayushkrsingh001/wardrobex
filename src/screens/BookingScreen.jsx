@@ -7,6 +7,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ShieldCheck, Truck, CheckCircle2, ArrowRight, Loader2, Building2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { getListingById } from '../services/listings';
 import { createBooking, getListingBookings } from '../services/bookings';
 import { sendBookingConfirmation } from '../services/email';
@@ -20,6 +21,7 @@ import './BookingScreen.css';
 export default function BookingScreen() {
   const { id } = useParams();
   const { user, userData } = useAuth();
+  const isOnline = useOnlineStatus();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -122,7 +124,7 @@ export default function BookingScreen() {
   };
 
   const handleConfirmBooking = async () => {
-    if (!startDate || !endDate || dateError || !acceptedTerms) return;
+    if (!isOnline || !startDate || !endDate || dateError || !acceptedTerms) return;
     setLoading(true);
     try {
       const bookingData = {
@@ -448,11 +450,17 @@ export default function BookingScreen() {
               onChange={setAcceptedTerms}
             />
 
+            {!isOnline && (
+              <div className="wx-offline-inline-note" role="status">
+                You&apos;re offline. Reconnect to send your booking request.
+              </div>
+            )}
+
             <button
               type="button"
               className="wx-pdp-btn-primary"
               onClick={handleConfirmBooking}
-              disabled={loading || !startDate || !endDate || !!dateError || !acceptedTerms}
+              disabled={!isOnline || loading || !startDate || !endDate || !!dateError || !acceptedTerms}
             >
               {loading ? (
                 <>

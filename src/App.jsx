@@ -10,6 +10,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import { PageTransition } from './utils/motion';
 import Navbar from './components/layout/Navbar';
 import BottomNav from './components/layout/BottomNav';
+import OfflineBanner from './components/pwa/OfflineBanner';
+import UpdateToast from './components/pwa/UpdateToast';
 
 // Screens
 import SplashScreen from './screens/SplashScreen';
@@ -221,10 +223,12 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <Router>
+            <OfflineBanner />
             <AnimatedRoutes
               hasEnteredAtelier={hasEnteredAtelier}
               onEnterAtelier={() => setHasEnteredAtelier(true)}
             />
+            <UpdateToast />
           </Router>
         </AuthProvider>
       </ThemeProvider>
