@@ -11,6 +11,8 @@ import {
   updateProfile,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   sendPasswordResetEmail
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
@@ -67,43 +69,67 @@ export async function login(email, password) {
   }
 }
 
+async function ensureGoogleUserDoc(user) {
+  const userRef = doc(db, 'users', user.uid);
+  const userDoc = await getDoc(userRef);
+  if (!userDoc.exists()) {
+    const profile = {
+      uid: user.uid,
+      name: user.displayName || '',
+      email: user.email,
+      phone: '',
+      photo: user.photoURL || '',
+      bio: '',
+      location: '',
+      rating: 0,
+      ratingCount: 0,
+      verified: false,
+      followers: 0,
+      following: 0,
+      responseTime: 'Usually within an hour',
+      totalListings: 0,
+      completedRentals: 0,
+      createdAt: serverTimestamp(),
+    };
+    await setDoc(userRef, profile);
+    return profile;
+  }
+  return { uid: userDoc.id, ...userDoc.data() };
+}
+
 /**
- * Login with Google OAuth popup.
+ * Login with Google OAuth popup, falling back to redirect if popups are blocked.
  * Creates Firestore user document if first-time login.
  */
 export async function loginWithGoogle() {
+  const provider = new GoogleAuthProvider();
   try {
-    const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
-
-    // Check if user document exists; create if new
-    const userDoc = await getDoc(doc(db, 'users', user.uid));
-    if (!userDoc.exists()) {
-      await setDoc(doc(db, 'users', user.uid), {
-        uid: user.uid,
-        name: user.displayName || '',
-        email: user.email,
-        phone: '',
-        photo: user.photoURL || '',
-        bio: '',
-        location: '',
-        rating: 0,
-        ratingCount: 0,
-        verified: false,
-        followers: 0,
-        following: 0,
-        responseTime: 'Usually within an hour',
-        totalListings: 0,
-        completedRentals: 0,
-        createdAt: serverTimestamp()
-      });
-    }
-
+    await ensureGoogleUserDoc(user);
     return user;
   } catch (error) {
+    if (error?.code === 'auth/popup-blocked') {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
     console.error('Error with Google Login:', error);
     throw error;
+  }
+}
+
+/**
+ * Complete a pending Google OAuth redirect sign-in on page load.
+ */
+export async function completeGoogleRedirectLogin() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (!result?.user) return null;
+    const userData = await ensureGoogleUserDoc(result.user);
+    return { user: result.user, userData };
+  } catch (error) {
+    console.error('Error completing Google redirect login:', error);
+    return null;
   }
 }
 
