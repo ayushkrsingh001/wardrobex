@@ -4,9 +4,10 @@
  * Handover PIN + Before/After Photos, Two-Way Reviews, and Report/Block support.
  */
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SILK_SPRING, tabPanelVariants } from '../utils/motion';
+import { safeBack } from '../utils/nav';
 import {
   Settings, Package, Heart, Calendar, LogOut, ShieldCheck,
   MapPin, Clock, Inbox, Plus, Wallet, QrCode, MessageCircle, Star, Flag,
@@ -45,6 +46,7 @@ export default function ProfileScreen() {
   const { user, userData } = useAuth();
   const { userId: paramUserId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const isOwnProfile = !paramUserId || (user && paramUserId === user.uid);
   const targetUserId = isOwnProfile ? user?.uid : paramUserId;
@@ -235,7 +237,7 @@ export default function ProfileScreen() {
     <main className="wx-profile">
       {!isOwnProfile && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+          <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, '/explore')}>
             <ChevronLeft size={18} />
             <span>Back</span>
           </button>

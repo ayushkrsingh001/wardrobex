@@ -3,10 +3,11 @@
  * 3-step editorial listing wizard adapted from Stitch CreateListingWizard.html.
  */
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, X, Check, ArrowRight, ChevronLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { SILK_SPRING, tabPanelVariants } from '../utils/motion';
+import { safeBack } from '../utils/nav';
 import { useAuth } from '../context/AuthContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { createListing, updateListing, getListingById } from '../services/listings';
@@ -20,6 +21,7 @@ export default function AddListingScreen({ editMode = false }) {
   const { user, userData } = useAuth();
   const isOnline = useOnlineStatus();
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -177,7 +179,7 @@ export default function AddListingScreen({ editMode = false }) {
   return (
     <main className="wx-wizard">
       <div className="wx-wizard-top">
-        <button type="button" className="wx-pdp-back" onClick={() => (step > 1 ? setStep(step - 1) : navigate(-1))}>
+        <button type="button" className="wx-pdp-back" onClick={() => (step > 1 ? setStep(step - 1) : safeBack(navigate, location, '/home'))}>
           <ChevronLeft size={18} />
           <span>{step > 1 ? 'Back' : 'Back to Dashboard'}</span>
         </button>

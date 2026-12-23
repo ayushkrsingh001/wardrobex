@@ -3,8 +3,9 @@
  * Luxury editorial listing view adapted from Stitch ProductDetail.html.
  */
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { safeBack } from '../utils/nav';
 import {
   Heart, Share2, MessageCircle, MapPin, Star, Shield, ShieldCheck,
   ChevronLeft, ChevronRight, Calendar, Tag, Ruler, Palette, Package,
@@ -29,6 +30,7 @@ export default function ProductDetailScreen() {
   const { id } = useParams();
   const { user, userData } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [listing, setListing] = useState(null);
   const [owner, setOwner] = useState(null);
@@ -188,7 +190,7 @@ export default function ProductDetailScreen() {
       {/* Focused Header */}
       <header className="wx-pdp-header">
         <div className="wx-pdp-header-inner">
-          <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+          <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, '/explore')}>
             <ChevronLeft size={18} />
             <span>Back</span>
           </button>

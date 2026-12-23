@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, User, Bell, Moon, Shield, ShieldCheck, HelpCircle, LogOut, ChevronRight, Download } from 'lucide-react';
+import { safeBack } from '../utils/nav';
 import { useAuth } from '../context/AuthContext';
 import { logout } from '../services/auth';
 import { useTheme } from '../context/ThemeContext';
@@ -15,6 +16,7 @@ const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, userData } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { isInstalled, isIOS, isInApp, inAppName, guideOpen, install, closeGuide } = useInstallPrompt();
@@ -32,7 +34,7 @@ export default function SettingsScreen() {
   return (
     <div className="settings-screen page-container">
       <div className="settings-header">
-        <button className="icon-btn" onClick={() => navigate(-1)}>
+        <button className="icon-btn" onClick={() => safeBack(navigate, location, '/profile')}>
           <ArrowLeft size={24} />
         </button>
         <h1>Settings</h1>

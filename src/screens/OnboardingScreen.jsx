@@ -7,9 +7,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shirt, Sparkles, ShieldCheck, ArrowRight } from 'lucide-react';
 import BrandMonogram from '../components/common/BrandMonogram';
-import hero1 from '../assets/login-hero.jpg';
-import hero2 from '../assets/signup-hero.jpg';
-import hero3 from '../assets/editorial-lehenga.jpg';
+import hero1 from '../assets/login-hero.webp';
+import hero2 from '../assets/signup-hero.webp';
+import hero3 from '../assets/editorial-lehenga.webp';
 import './LoginScreen.css';
 import './OnboardingScreen.css';
 

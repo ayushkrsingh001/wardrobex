@@ -4,7 +4,8 @@
  * States: not_submitted | pending | approved (verified) | rejected
  */
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { safeBack } from '../utils/nav';
 import {
   ChevronLeft, ShieldCheck, Upload, CheckCircle2, Clock,
   AlertCircle, Lock, Loader2, ArrowRight, Camera
@@ -22,6 +23,7 @@ export default function StudentVerificationScreen() {
   const { user, userData, refreshUserData } = useAuth();
   const isOnline = useOnlineStatus();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [existingReq, setExistingReq] = useState(null);
   const [loadingReq, setLoadingReq] = useState(true);
@@ -154,7 +156,7 @@ export default function StudentVerificationScreen() {
   return (
     <main className="wx-wizard">
       <div className="wx-wizard-top">
-        <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+        <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, '/profile')}>
           <ChevronLeft size={18} />
           <span>Back</span>
         </button>

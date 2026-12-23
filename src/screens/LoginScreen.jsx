@@ -14,7 +14,7 @@ import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { InstallGuideSheet } from '../components/pwa/InstallUI';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
-import heroImg from '../assets/pu/pu-signin-hero.png';
+import heroImg from '../assets/pu/pu-signin-hero.webp';
 import './LoginScreen.css';
 
 export default function LoginScreen() {

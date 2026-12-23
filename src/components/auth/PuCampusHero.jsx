@@ -3,9 +3,9 @@
  * Shared left-panel editorial showcase for Parul University Campus Edition auth screens.
  */
 import { motion } from 'framer-motion';
-import avatar1 from '../../assets/pu/pu-avatar-1.jpg';
-import avatar2 from '../../assets/pu/pu-avatar-2.jpg';
-import avatar3 from '../../assets/pu/pu-avatar-3.jpg';
+import avatar1 from '../../assets/pu/pu-avatar-1.webp';
+import avatar2 from '../../assets/pu/pu-avatar-2.webp';
+import avatar3 from '../../assets/pu/pu-avatar-3.webp';
 
 export default function PuCampusHero({
   image,

@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getListingBookings } from '../../services/bookings';
 import { formatPrice, formatDate } from '../../utils/formatters';
+import { optimizeCloudinaryUrl } from '../../utils/image';
 import { SILK_SPRING, POP_SPRING, LUXURY_EASE } from '../../utils/motion';
 import './ListingCard.css';
 
@@ -66,7 +67,7 @@ export default function ListingCard({ listing, onWishlistToggle, isWishlisted = 
   }, [listing.id]);
 
   const mainImage = listing.images && listing.images.length > 0
-    ? listing.images[0]
+    ? optimizeCloudinaryUrl(listing.images[0], 640)
     : 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=400';
 
   return (
@@ -88,6 +89,7 @@ export default function ListingCard({ listing, onWishlistToggle, isWishlisted = 
           className={`listing-card-image ${imageLoaded ? 'loaded' : ''}`}
           onLoad={() => setImageLoaded(true)}
           loading="lazy"
+          decoding="async"
           initial={{ opacity: 0, scale: 1.04 }}
           animate={imageLoaded ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 1.04 }}
           transition={{ duration: 0.48, ease: LUXURY_EASE }}
@@ -143,7 +145,7 @@ export default function ListingCard({ listing, onWishlistToggle, isWishlisted = 
             >
               <span className="listing-card-owner-avatar">
                 {listing.ownerPhoto ? (
-                  <img src={listing.ownerPhoto} alt="" />
+                  <img src={optimizeCloudinaryUrl(listing.ownerPhoto, 96)} alt="" loading="lazy" decoding="async" />
                 ) : (
                   listing.ownerName[0]?.toUpperCase() || '?'
                 )}

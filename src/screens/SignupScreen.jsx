@@ -13,7 +13,7 @@ import { loginWithGoogle } from '../services/auth';
 import { sendOTPEmail } from '../services/email';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
-import heroImg from '../assets/pu/pu-signup-hero.jpg';
+import heroImg from '../assets/pu/pu-signup-hero.webp';
 import './LoginScreen.css';
 
 export default function SignupScreen() {

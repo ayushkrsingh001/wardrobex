@@ -1,7 +1,9 @@
 /**
  * Cloudinary Image Upload Service
- * Adapted from CampusOLX storage.js — added multi-image upload with progress.
+ * Adapted from CampusOLX storage.js — added multi-image upload with progress
+ * and safe client-side resize before upload.
  */
+import { resizeImageForUpload } from '../utils/image';
 
 const CLOUD_NAME = 'dnibuk426';
 const UPLOAD_PRESET = 'WardrobeX';
@@ -13,8 +15,9 @@ const UPLOAD_PRESET = 'WardrobeX';
  */
 export async function uploadImage(file) {
   try {
+    const processedFile = await resizeImageForUpload(file, 1600, 0.84);
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', processedFile);
     formData.append('upload_preset', UPLOAD_PRESET);
 
     const response = await fetch(

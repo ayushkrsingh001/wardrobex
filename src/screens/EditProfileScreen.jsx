@@ -5,8 +5,9 @@
  * hostel/residence, institute, semester/year, and preferred handover point.
  */
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, Camera, Check, Loader2, ShieldCheck } from 'lucide-react';
+import { safeBack } from '../utils/nav';
 import { doc, updateDoc } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 import { auth, db } from '../services/firebase';
@@ -20,6 +21,7 @@ export default function EditProfileScreen() {
   const { user, userData, refreshUserData } = useAuth();
   const isOnline = useOnlineStatus();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [form, setForm] = useState({
     name: '',
@@ -131,7 +133,7 @@ export default function EditProfileScreen() {
   return (
     <main className="wx-wizard">
       <div className="wx-wizard-top">
-        <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+        <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, '/profile')}>
           <ChevronLeft size={18} />
           <span>Back</span>
         </button>

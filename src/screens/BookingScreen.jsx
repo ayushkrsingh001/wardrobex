@@ -13,6 +13,7 @@ import { createBooking, getListingBookings } from '../services/bookings';
 import { sendBookingConfirmation } from '../services/email';
 import { createNotification } from '../services/notifications';
 import { formatPrice, calculateRentalCost, formatDate } from '../utils/formatters';
+import { safeBack } from '../utils/nav';
 import BrandMonogram from '../components/common/BrandMonogram';
 import { PU_HANDOVER_SPOTS, PU_HOSTEL_GROUPS } from '../utils/trust';
 import { VerificationGateCard, SafetyRulesCard, TermsAgreementField } from '../components/common/TrustComponents';
@@ -59,7 +60,7 @@ export default function BookingScreen() {
       <div className="wx-checkout">
         <header className="wx-checkout-header">
           <div className="wx-checkout-header-inner">
-            <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+            <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, `/listing/${id}`)}>
               <ChevronLeft size={18} />
               <span>Back to Piece</span>
             </button>
@@ -206,7 +207,7 @@ export default function BookingScreen() {
     <div className="wx-checkout">
       <header className="wx-checkout-header">
         <div className="wx-checkout-header-inner">
-          <button type="button" className="wx-pdp-back" onClick={() => navigate(-1)}>
+          <button type="button" className="wx-pdp-back" onClick={() => safeBack(navigate, location, `/listing/${id}`)}>
             <ChevronLeft size={18} />
             <span>Back to Piece</span>
           </button>

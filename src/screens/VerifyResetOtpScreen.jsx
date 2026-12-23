@@ -11,7 +11,7 @@ import { db } from '../services/firebase';
 import { sendPasswordResetOTPEmail } from '../services/email';
 import BrandMonogram from '../components/common/BrandMonogram';
 import PuCampusHero from '../components/auth/PuCampusHero';
-import heroImg from '../assets/pu/pu-verify-hero.png';
+import heroImg from '../assets/pu/pu-verify-hero.webp';
 import './LoginScreen.css';
 
 export default function VerifyResetOtpScreen() {

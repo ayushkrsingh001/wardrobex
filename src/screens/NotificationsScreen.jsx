@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Check, CheckCheck, ChevronLeft, Trash2 } from 'lucide-react';
+import { safeBack } from '../utils/nav';
 import { useAuth } from '../context/AuthContext';
 import { 
   subscribeToNotifications, 
@@ -16,6 +17,7 @@ import './NotificationsScreen.css';
 export default function NotificationsScreen() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -81,7 +83,7 @@ export default function NotificationsScreen() {
   return (
     <div className="notifications-screen">
       <div className="notifications-header page-container">
-        <button className="notifications-back-btn" onClick={() => navigate(-1)}>
+        <button className="notifications-back-btn" onClick={() => safeBack(navigate, location, '/home')}>
           <ChevronLeft size={24} />
         </button>
         <h1>Notifications {unreadCount > 0 && <span className="unread-badge">{unreadCount}</span>}</h1>

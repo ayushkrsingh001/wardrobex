@@ -16,7 +16,7 @@ import { LUXURY_EASE, SILK_SPRING, staggerContainer, VIEWPORT_ONCE } from '../ut
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { HomeInstallCard, InstallGuideSheet } from '../components/pwa/InstallUI';
 import ListingCard from '../components/listing/ListingCard';
-import heroSpotlight from '../assets/pu/pu-splash-hero.png';
+import heroSpotlight from '../assets/pu/pu-splash-hero.webp';
 import './HomeScreen.css';
 
 export default function HomeScreen() {
