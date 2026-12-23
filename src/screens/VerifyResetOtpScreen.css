@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   background-color: var(--background);
-  padding: 1rem;
+  padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
 }
 
 .verify-container {

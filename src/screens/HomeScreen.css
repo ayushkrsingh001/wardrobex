@@ -97,6 +97,45 @@
   white-space: nowrap;
 }
 
+@media (max-width: 640px) {
+  .wx-home-snapshot {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 12px;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .wx-snapshot-item {
+    padding-right: 8px;
+    min-width: 0;
+  }
+
+  .wx-snapshot-label {
+    font-size: 10px;
+    white-space: normal;
+  }
+
+  .wx-snapshot-value {
+    font-size: 13.5px;
+    white-space: normal;
+  }
+
+  .wx-home-hero {
+    min-height: 310px;
+  }
+
+  .wx-home-hero-inner {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .wx-home-hero-search-btn {
+    padding: 9px 14px;
+    font-size: 12.5px;
+  }
+}
+
 /* ---- Editorial Hero Spotlight ---- */
 .wx-home-hero {
   position: relative;
